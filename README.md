@@ -34,11 +34,12 @@ code....
 
 ## Technologies, Libraries, Frameworks
 - HTML5 (Structure)
-- CSS3 + Bootstrap/Tailwind (Styling & responsive layout)
+- CSS3 + Bootstrap + PureCSS (Styling & responsive layout)
 - Vanilla JavaScript (Application logic)
-- JavaScript Libraries (e.g., Axios / jQuery) (API requests & DOM handling)
-- LocalStorage (client-side data persistence)
-- ... (beschreiben, warum wir es verwendet haben)
+- JavaScript Libraries Axios, JQuery
+- ASP.NET Core (Backend)
+- Postgres (Backend Datastorage)
+- Docker (Deployment)
 
 ## Group members and their roles
 - Thuvaraka Yogarajah
