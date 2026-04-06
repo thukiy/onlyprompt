@@ -2,6 +2,7 @@
   Sidebar styles for OnlyPrompt
   - modern soft card look
   - responsive: full sidebar on desktop, icon-only on smaller screens
+  - logout button appears directly after the last menu item with separator line
 */
 
 .sidebar-shell {
@@ -37,9 +38,9 @@
   display: none;
 }
 
-/* Navigation */
+/* Navigation – normal block layout, no flex grow */
 .sidebar {
-  flex: 1;
+  /* No flex:1 – keeps navigation at its natural height */
 }
 
 .sidebar ul {
@@ -92,11 +93,11 @@
   border-left: 3px solid #3b82f6;
 }
 
-/* Bottom logout area */
+/* Bottom logout area – directly after the menu, with separator line */
 .sidebar-bottom {
-  margin-top: 16px;
-  padding-top: 16px;
+  margin-top: 16px;          /* Small gap above the separator */
   border-top: 1px solid #eef2f7;
+  padding-top: 16px;
 }
 
 .sidebar-logout {
