@@ -31,16 +31,30 @@
   font-size: 1rem;
 }
 
+/* Filter + Sort Row */
+.filter-sort-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 16px;
+}
+
 /* Filter buttons - centered */
 .filter-buttons {
   display: flex;
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 32px;
-  border-bottom: 1px solid #e5e7eb;
-  padding-bottom: 16px;
+  flex: 1;
+  margin: 0;
+  border-bottom: none;
+  padding-bottom: 0;
 }
+
 .filter-btn {
   background: transparent;
   border: none;
@@ -58,6 +72,20 @@
 }
 .filter-btn:hover:not(.active) {
   background: #f1f5f9;
+}
+
+/* Sort Dropdown - right aligned */
+.sort-dropdown {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 30px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  outline: none;
+  margin-left: auto;
 }
 
 /* Prompts grid */
@@ -166,12 +194,20 @@
 }
 
 /* Responsive */
+@media (max-width: 700px) {
+  .filter-sort-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sort-dropdown {
+    align-self: flex-end;
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .marketplace-main {
     padding: 16px !important;
-  }
-  .filter-buttons {
-    gap: 8px;
   }
   .filter-btn {
     padding: 6px 14px;
