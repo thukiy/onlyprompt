@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="docker-compose.dcproj" Id="ee26a7fb-2dee-47a7-964c-12ef03b1114a">
+    <Build />
+  </Project>
+  <Project Path="OnlyPrompt.Backend/OnlyPrompt.Backend.csproj" />
+</Solution>
