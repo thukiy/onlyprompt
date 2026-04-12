@@ -54,7 +54,7 @@ namespace OnlyPrompt.Backend.Controllers
 
 		[AllowAnonymous]
 		[HttpPost("register")]
-		public async Task<Results<RedirectHttpResult, ValidationProblem, Ok<ApiUser>>> RegisterAsync([FromBody] ApiRegisterRequest request)
+		public async Task<Results<RedirectHttpResult, ValidationProblem, Ok<ApiUser>>> RegisterAsync([FromBody] ApiRegisterRequest request, [FromQuery] string redirect = null)
 		{
 			var existingUser = await FindUserAsync(request.UserName, request.Email);
 			if (existingUser is not null)
@@ -84,7 +84,7 @@ namespace OnlyPrompt.Backend.Controllers
 				},
 				Roles = [ModelConstants.UserRole],
 				PasswordHash = null,
-				UserName = request.UserName,
+				UserName = request.UserName ?? request.Email,
 				Email = request.Email,
 				IsLockoutEnabled = false,
 			};
@@ -92,6 +92,9 @@ namespace OnlyPrompt.Backend.Controllers
 			newUser.PasswordHash = _passwordHasher.HashPassword(newUser, request.Password);
 			_db.Users.Add(newUser);
 			await _db.SaveChangesAsync();
+			if(string.IsNullOrEmpty(redirect) == false)
+				return TypedResults.Redirect(redirect, false);
+
 			return TypedResults.Ok(_mapper.Map<ApiUser>(newUser));
 		}
 

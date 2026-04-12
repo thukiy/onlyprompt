@@ -1,10 +1,22 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.Reflection.Metadata.Ecma335;
 
 namespace OnlyPrompt.Backend.ApiModels.Validators
 {
 	public class NoWhitespaceAttribute : ValidationAttribute
 	{
+		public override bool IsValid(object? value)
+		{
+			if (value is string strValue)
+			{
+				if (strValue.Any(c => char.IsWhiteSpace(c)))
+					return false;
+
+				return true;
+			}
+
+			return true; // If it's not a string, we consider it valid. Use [NoWhitespace] only on string properties.
+		}
+
 		protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
 		{
 			if(value is string strValue)
@@ -15,7 +27,7 @@ namespace OnlyPrompt.Backend.ApiModels.Validators
 				return ValidationResult.Success;
 			}
 
-			return base.IsValid(value, validationContext);
+			return ValidationResult.Success; // If it's not a string, we consider it valid. Use [NoWhitespace] only on string properties.
 		}
 	}
 	

@@ -32,6 +32,11 @@ export async function sendFormAsync(form, url, method) {
     method = method || form.method || 'post';
     const data = formToObject(form);
     const response = await sendJsonAsync(url, data, method);
+    if (response.ok && response.redirected) {
+        window.location.href = response.url;
+        return null;
+    }
+
     const responseText = await response.text();
     if (response.ok == false && handleValidationError(response, responseText, form)) {
         return null;
@@ -41,11 +46,6 @@ export async function sendFormAsync(form, url, method) {
         handleGenericFormError(response, responseText, form);
         return null;
     } else {
-        if(response.redirected){
-            window.location.href = response.url;
-            return null;
-        }
-        
         return responseText.length == 0 ? null : JSON.parse(responseText);
     }
 }
@@ -115,13 +115,25 @@ const unknownInputErrorTemplate = new Template(`
     </div>
 `);
 
+function toCamelCase(str) {
+    str = str.replace(/([-_][a-z])/gi, (match) => {
+        return match.toUpperCase()
+            .replace('-', '')
+            .replace('_', '');
+    });
+
+    str = str[0].toLowerCase() + str.substring(1);
+    return str;
+}
+
+
 function handleValidationError(response, responseText, form) {
     if (response.status !== 400) return false;
     const responseObject = JSON.parse(responseText);
     const unknownInputErrors = {};
     if (responseObject.type === 'https://tools.ietf.org/html/rfc9110#section-15.5.1' && responseObject.errors) {
         for (const [field, messages] of Object.entries(responseObject.errors)) {
-            const input = form.querySelector(`[name="${field}"]`);
+            const input = form.querySelector(`[name="${toCamelCase(field)}"]`);
             if (input) {
                 const parent = input.parentElement;
                 const errorHtml = validationErrorTemplate.render(messages);

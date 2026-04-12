@@ -5,7 +5,8 @@
 <html lang="en">
 
 <!--Info about page but not visible-->
-<head> 
+
+<head>
   <meta charset="UTF-8">
   <!-- For responsive design: adapts width for different devices -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,8 +20,8 @@
 </head>
 
 <body>
-    <!-- Main container for the login page (CSS layout) -->
-    <main class="login-page">
+  <!-- Main container for the login page (CSS layout) -->
+  <main class="login-page">
     <!-- White login card -->
     <section class="login-card">
       <!-- Logo container -->
@@ -30,69 +31,39 @@
 
       <h1 class="login-title">Sign Up</h1>
       <p class="login-subtitle">Create your account to get started.</p>
-      
+
       <!-- Login form, id is used for JavaScript validation -->
-      <form id="loginForm" class="login-form">
-        
+      <form id="signupForm" class="login-form" action="/api/v1/auth/register?redirect=/login" method="post">
+
         <div class="form-group">
           <label for="email">Email Address</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="yourname@email.com"
-            required
-          >
+          <input type="email" id="email" name="email" placeholder="yourname@email.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="displayName">Display Name (how it will appear to others)</label>
+          <input type="text" id="displayName" name="displayName" placeholder="Enter your display name" required>
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <!-- Password field with button to show/hide password -->
           <div class="password-wrapper">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Enter your password"
-              required
-            >
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
             <button type="button" id="togglePassword" class="toggle-password">
               Show <!-- Click to show/hide password -->
             </button>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="email">Full Name</label>
-          <input
-            type="text"
-            id="fullName"
-            name="fullName"
-            placeholder="Enter your full name"
-            required
-          >
-        </div>
-
-        <div class="form-group">
-          <label for="email">Username</label>
-          <input
-            type="text"
-            id="username"
-            name="username"
-            placeholder="Enter your username"
-            required
-          >
-        </div>
-
         <p class="signup-terms">
-            By signing up, you agree to our
-            <a href="#">Terms</a>, 
-            <a href="#">Privacy Policy</a> and 
-            <a href="#">Cookies Policy</a>.
+          By signing up, you agree to our
+          <a href="#">Terms</a>,
+          <a href="#">Privacy Policy</a> and
+          <a href="#">Cookies Policy</a>.
         </p>
-        
 
-        <button type="submit" class="login-button">Sign Up</button>
+        <button type="submit" id="signup-button" class="login-button">Sign Up</button>
       </form>
 
       <p class="signup-text">
@@ -102,7 +73,8 @@
     </section>
   </main>
 
-  <!-- Script for login logic and form validation -->
-  <script src="../js/login.js"></script>
+  <!-- Script for signup logic and form validation -->
+  <script type="module" src="js/signup.js"></script>
 </body>
+
 </html>
