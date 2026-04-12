@@ -122,7 +122,7 @@ namespace OnlyPrompt.Backend.Controllers
 		}
 
 		[HttpPut("{id}/reviews")]
-		public async Task<Results<Ok<ApiReview>, NotFound<string>>> AddReviewAsync(Identifier id, [FromBody] ApiCreateReviewRequest request)
+		public async Task<Results<Ok<ApiReview>, BadRequest<string>, NotFound<string>>> AddReviewAsync(Identifier id, [FromBody] ApiCreateReviewRequest request)
 		{
 			var userId = User.GetUserId();
 			var prompt = await GetAccessiblePrompts(userId!.Value)
@@ -131,6 +131,9 @@ namespace OnlyPrompt.Backend.Controllers
 
 			if (prompt is null)
 				return TypedResults.NotFound("Prompt not found or no permission");
+
+			if(prompt.CreatorId == userId)
+				return TypedResults.BadRequest("Cannot review your own prompt");
 
 			var review = await _db.Reviews.FirstOrDefaultAsync(
 				r => r.PromptId == prompt.Id

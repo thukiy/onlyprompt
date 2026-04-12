@@ -21,7 +21,7 @@ namespace OnlyPrompt.Backend.Controllers
 
 		[HttpGet]
 		public async Task<ApiMinimalPrompt[]> GetFeedAsync(
-			[FromQuery]int offset = 0, 
+			[Range(0, double.MaxValue)][FromQuery]int offset = 0, 
 			[Range(1, 100)][FromQuery]int limit = 20,
 			[FromQuery]FeedSortType sortBy = FeedSortType.Date,
 			[FromQuery]bool ascending = false,
@@ -32,7 +32,10 @@ namespace OnlyPrompt.Backend.Controllers
 		{
 			var userId = User.GetUserId();
 			var query = _db.Prompts
-				.Where(x => x.Creator.Subscribers.Any(s => s.SubscriberId == userId));
+				.Where(
+					x => x.Creator.Subscribers.Any(s => s.SubscriberId == userId)
+					&& x.CreatorId != userId
+				);
 
 			if (category.HasValue)
 				query = query.Where(x => category.Value.Id.HasValue ? x.CategoryId == category.Value.Id.Value : x.Category.Slug == category.Value.Slug);

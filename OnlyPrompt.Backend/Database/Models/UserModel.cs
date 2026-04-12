@@ -24,6 +24,7 @@ namespace OnlyPrompt.Backend.Database.Models
 		public virtual IList<PromptModel> Prompts { get; set; } = new List<PromptModel>();
 		public virtual IList<SubscriptionModel> Subscriptions { get; set; } = new List<SubscriptionModel>();
 		public virtual IList<SubscriptionModel> Subscribers { get; set; } = new List<SubscriptionModel>();
+		public virtual IList<SubscriptionTierModel> SubscriptionTiers { get; set; } = new List<SubscriptionTierModel>();
 
 		public bool IsLockoutEnabled { get; set; } = false;
 	}

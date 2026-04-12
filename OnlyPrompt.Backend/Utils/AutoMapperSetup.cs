@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using OnlyPrompt.Backend.ApiModels.Auth;
+using OnlyPrompt.Backend.ApiModels.Category;
 using OnlyPrompt.Backend.ApiModels.Prompt;
+using OnlyPrompt.Backend.ApiModels.Subscription;
 using OnlyPrompt.Backend.ApiModels.UserProfile;
 using OnlyPrompt.Backend.Database.Models;
 
@@ -45,13 +47,47 @@ namespace OnlyPrompt.Backend.Utils
 				.MapCtorParamFrom(x => x.CreatorId, x => x.CreatorId)
 				.MapCtorParamFrom(x => x.TierLevel, x => x.SubscriptionTier == null ? (int?)null : x.SubscriptionTier.Level)
 				.MapCtorParamFrom(x => x.TierName, x => x.SubscriptionTier == null ? null : x.SubscriptionTier.Name)
-				.MapCtorParamFrom(x => x.AverageRating, x => x.Reviews.Average(r => (double?)r.Rating));
+				.MapCtorParamFrom(x => x.AverageRating, x => x.Reviews.Average(r => (double?)r.Rating))
+				.MapCtorParamFrom(x => x.CanAccess, x => true);
 
 			config.CreateMap<ReviewModel, ApiReview>()
 				.MapCtorParamFrom(x => x.CreatorId, x => x.ReviewerId)
 				.MapCtorParamFrom(x => x.CreatorName, x => x.Reviewer.Profile.DisplayName)
 				.MapCtorParamFrom(x => x.Comment, x => x.Comment)
 				.MapCtorParamFrom(x => x.Rating, x => x.Rating);
+
+			config.CreateMap<CategoryModel, ApiCategory>()
+				.MapCtorParamFrom(x => x.Id, x => x.Id)
+				.MapCtorParamFrom(x => x.Name, x => x.Name)
+				.MapCtorParamFrom(x => x.Description, x => x.Description)
+				.MapCtorParamFrom(x => x.Slug, x => x.Slug);
+
+			config.CreateMap<CategoryModel, ApiMinimalCategory>()
+				.MapCtorParamFrom(x => x.Name, x => x.Name)
+				.MapCtorParamFrom(x => x.Slug, x => x.Slug);
+
+			config.CreateMap<ApiCreateCategoryRequest, CategoryModel>()
+				.MapMemberFrom(x => x.Description, x => x.Description)
+				.MapMemberFrom(x => x.Name, x => x.Name)
+				.MapMemberFrom(x => x.Slug, x => x.Slug);
+
+			config.CreateMap<SubscriptionTierModel, ApiSubscriptionTier>()
+				.MapCtorParamFrom(x => x.Id, x => x.Id)
+				.MapCtorParamFrom(x => x.Name, x => x.Name)
+				.MapCtorParamFrom(x => x.Level, x => x.Level)
+				.MapCtorParamFrom(x => x.MonthlyPrice, x => x.MonthlyPrice)
+				.MapCtorParamFrom(x => x.Description, x => x.Description);
+
+			config.CreateMap<ApiCreateSubscriptionTierRequest, SubscriptionTierModel>()
+				.MapMemberFrom(x => x.Name, x => x.Name)
+				.MapMemberFrom(x => x.Level, x => x.Level)
+				.MapMemberFrom(x => x.MonthlyPrice, x => x.MonthlyPrice)
+				.MapMemberFrom(x => x.Description, x => x.Description);
+
+			config.CreateMap<SubscriptionModel, ApiSubscription>()
+				.MapCtorParamFrom(x => x.SubscribedToId, x => x.SubscribedToId)
+				.MapCtorParamFrom(x => x.SubscribedToName, x => x.SubscribedTo.Profile.DisplayName)
+				.MapCtorParamFrom(x => x.CurrentTier, x => x.SubscriptionTier);
 		}
 	}
 }

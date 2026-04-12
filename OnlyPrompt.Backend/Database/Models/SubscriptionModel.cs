@@ -13,14 +13,14 @@ namespace OnlyPrompt.Backend.Database.Models
 		public Guid SubscribedToId { get; set; }
 
 		[DeleteBehavior(DeleteBehavior.Cascade)]
-		public required virtual UserModel SubscribedTo {  get; set; }
+		public virtual UserModel SubscribedTo { get; set; }
 
 		[Required]
 		[ForeignKey(nameof(Subscriber))]
 		public Guid SubscriberId { get; set; }
 
 		[DeleteBehavior(DeleteBehavior.Cascade)]
-		public required virtual UserModel Subscriber { get; set; }
+		public virtual UserModel Subscriber { get; set; }
 
 
 		[ForeignKey(nameof(SubscriptionTier))]

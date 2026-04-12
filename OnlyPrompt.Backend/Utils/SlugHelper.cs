@@ -16,16 +16,27 @@ namespace OnlyPrompt.Backend.Utils
 			slug = InvalidCharacters.Replace(slug, string.Empty);
 			slug = MultipleDashes.Replace(slug, "-");
 			slug = slug.Trim('-');
+			if (maxLength.HasValue)
+				slug = slug.Limit(maxLength.Value);
+
 			return slug;
 		}
 
 		private const string SuffixChars = "abcdefghijklmnopqrstuvwxyz0123456789";
 		public static async Task<string> GenerateUniqueSlugAsync(string input, Func<string, Task<bool>> existsFunc, int? maxLenght)
 		{
-			var baseSlug = GenerateSlug(input, maxLenght - 9); 
-			var slug = baseSlug;
-			var suffix = Random.Shared.GetString(8, SuffixChars);	
-			return $"{slug}-{suffix}";
+			var slug = GenerateSlug(input);
+			var exists = await existsFunc(slug);
+			if (exists)
+			{
+				var suffix = Random.Shared.GetString(8, SuffixChars);
+				if (maxLenght.HasValue)
+					slug = slug.Limit(maxLenght.Value - 9);
+
+				slug = $"{slug}-{suffix}";
+			}
+
+			return slug;
 		}
 	}
 }

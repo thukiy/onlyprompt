@@ -19,7 +19,7 @@ namespace OnlyPrompt.Backend.Database.Models
 		public Guid UserId { get; set; }
 
 		[DeleteBehavior(DeleteBehavior.Cascade)]
-		public required virtual UserModel User { get; set; }
+		public virtual UserModel User { get; set; }
 
 		public decimal MonthlyPrice { get; set; }
 		public int Level { get; set; }

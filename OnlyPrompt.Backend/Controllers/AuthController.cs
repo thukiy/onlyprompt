@@ -31,7 +31,7 @@ namespace OnlyPrompt.Backend.Controllers
 
 		[AllowAnonymous]
 		[HttpPost("login")]
-		public async Task<Results<RedirectHttpResult, BadRequest<string>, NotFound<string>>> LoginAsync([FromBody] ApiLoginRequest request)
+		public async Task<Results<Ok, BadRequest<string>, NotFound<string>>> LoginAsync([FromBody] ApiLoginRequest request)
 		{
 			var user = await FindUserAsync(request.UserNameOrEmail);
 			if (user is null)
@@ -46,7 +46,7 @@ namespace OnlyPrompt.Backend.Controllers
 
 			var token = _jwtService.BuildToken(user, out var validUntil);
 			this.Response.Cookies.Append("jwt", token, AuthCookieOptions.Copy(c => c.Expires = validUntil));
-			return TypedResults.Redirect("feed");
+			return TypedResults.Ok();
 		}
 
 		[AllowAnonymous]
@@ -67,7 +67,7 @@ namespace OnlyPrompt.Backend.Controllers
 				return TypedResults.ValidationProblem(errors);
 			}
 
-			var id = Guid.NewGuid();
+			var id = Guid.CreateVersion7();
 			var slug = await SlugHelper.GenerateUniqueSlugAsync(request.UserName, s => _db.UserProfiles.AnyAsync(up => up.Slug == s), 32);
 			var avatarUrl = $"https://api.dicebear.com/9.x/bottts/svg?seed={id}";
 			var newUser = new UserModel
