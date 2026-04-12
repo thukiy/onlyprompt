@@ -20,7 +20,7 @@ namespace OnlyPrompt.Backend.Utils
 		}
 
 		private const string SuffixChars = "abcdefghijklmnopqrstuvwxyz0123456789";
-		public static async Task<string> GenerateUniqueSlug(string input, Func<string, Task<bool>> existsFunc, int? maxLenght)
+		public static async Task<string> GenerateUniqueSlugAsync(string input, Func<string, Task<bool>> existsFunc, int? maxLenght)
 		{
 			var baseSlug = GenerateSlug(input, maxLenght - 9); 
 			var slug = baseSlug;

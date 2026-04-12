@@ -16,7 +16,7 @@ namespace OnlyPrompt.Backend.Database.Models
 		[Column(TypeName = "citext")]
 		public required string Email { get; set; }
 		public required string PasswordHash { get; set; }
-		public required string[] Roles { get; set; }
+		public required List<string> Roles { get; set; } = new List<string>(); 
 
 		[Required]
 		public required virtual UserProfileModel Profile { get; set; }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using OnlyPrompt.Backend.ApiModels.Auth;
+using OnlyPrompt.Backend.ApiModels.Prompt;
 using OnlyPrompt.Backend.ApiModels.UserProfile;
 using OnlyPrompt.Backend.Database.Models;
 
@@ -23,6 +24,34 @@ namespace OnlyPrompt.Backend.Utils
 				.MapCtorParamFrom(x => x.Specialities, x => x.Specialities)
 				.MapCtorParamFrom(x => x.AverageRating, x => x.User.Prompts.Average(p => p.Reviews.Average(r => r.Rating)))
 				.MapCtorParamFrom(x => x.Subscribers, x => x.User.Subscribers.Count());
+
+			config.CreateMap<PromptModel, ApiPrompt>()
+				.MapCtorParamFrom(x => x.Id, x => x.Id)
+				.MapCtorParamFrom(x => x.Title, x => x.Title)
+				.MapCtorParamFrom(x => x.Description, x => x.Description)
+				.MapCtorParamFrom(x => x.Content, x => x.Prompt)
+				.MapCtorParamFrom(x => x.TimeStamp, x => x.UpdatedAt)
+				.MapCtorParamFrom(x => x.TierLevel, x => x.SubscriptionTier == null ? (int?)null : x.SubscriptionTier.Level)
+				.MapCtorParamFrom(x => x.TierName, x => x.SubscriptionTier == null ? null : x.SubscriptionTier.Name)
+				.MapCtorParamFrom(x => x.CreatorName, x => x.Creator.Profile.DisplayName)
+				.MapCtorParamFrom(x => x.CreatorId, x => x.CreatorId)
+				.MapCtorParamFrom(x => x.AverageRating, x => x.Reviews.Average(r => (double?)r.Rating));
+
+			config.CreateMap<PromptModel, ApiMinimalPrompt>()
+				.MapCtorParamFrom(x => x.Id, x => x.Id)
+				.MapCtorParamFrom(x => x.Title, x => x.Title)
+				.MapCtorParamFrom(x => x.CreatorName, x => x.Creator.Profile.DisplayName)
+				.MapCtorParamFrom(x => x.TimeStamp, x => x.UpdatedAt)
+				.MapCtorParamFrom(x => x.CreatorId, x => x.CreatorId)
+				.MapCtorParamFrom(x => x.TierLevel, x => x.SubscriptionTier == null ? (int?)null : x.SubscriptionTier.Level)
+				.MapCtorParamFrom(x => x.TierName, x => x.SubscriptionTier == null ? null : x.SubscriptionTier.Name)
+				.MapCtorParamFrom(x => x.AverageRating, x => x.Reviews.Average(r => (double?)r.Rating));
+
+			config.CreateMap<ReviewModel, ApiReview>()
+				.MapCtorParamFrom(x => x.CreatorId, x => x.ReviewerId)
+				.MapCtorParamFrom(x => x.CreatorName, x => x.Reviewer.Profile.DisplayName)
+				.MapCtorParamFrom(x => x.Comment, x => x.Comment)
+				.MapCtorParamFrom(x => x.Rating, x => x.Rating);
 		}
 	}
 }

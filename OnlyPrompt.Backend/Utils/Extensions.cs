@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using OnlyPrompt.Backend.Database.Models;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Security.Claims;
 
@@ -31,6 +32,14 @@ namespace OnlyPrompt.Backend.Utils
 			
 			foreach (var role in user.Roles)
 				yield return new Claim(ClaimTypes.Role, role);
+		}
+
+		public static IQueryable<T> OrderBy<T, TKey>(this IQueryable<T> source, Expression<Func<T, TKey>> selecter, bool ascending)
+		{
+			if(ascending)
+				return source.OrderBy(selecter);
+			else
+				return source.OrderByDescending(selecter);
 		}
 
 		public static CookieOptions Copy(this CookieOptions options, Action<CookieOptions>? modify = null)

@@ -20,12 +20,10 @@ namespace OnlyPrompt.Backend.Controllers
 		private readonly IPasswordHasher<UserModel> _passwordHasher;
 		private readonly ITokenService _jwtService;
 		private readonly ILogger<AuthController> _logger;
-		private readonly IMapper _mapper;
 
-		public AuthController(OnlyPromptContext db, IPasswordHasher<UserModel> passwordHasher, IMapper mapper, ILogger<AuthController> logger, ITokenService jwtService) : base(db)
+		public AuthController(OnlyPromptContext db, IPasswordHasher<UserModel> passwordHasher, IMapper mapper, ILogger<AuthController> logger, ITokenService jwtService) : base(db, mapper)
 		{
 			_passwordHasher=passwordHasher;
-			_mapper=mapper;
 			_logger=logger;
 			_jwtService=jwtService;
 		}
@@ -70,7 +68,7 @@ namespace OnlyPrompt.Backend.Controllers
 			}
 
 			var id = Guid.NewGuid();
-			var slug = await SlugHelper.GenerateUniqueSlug(request.UserName, s => _db.UserProfiles.AnyAsync(up => up.Slug == s), 32);
+			var slug = await SlugHelper.GenerateUniqueSlugAsync(request.UserName, s => _db.UserProfiles.AnyAsync(up => up.Slug == s), 32);
 			var avatarUrl = $"https://api.dicebear.com/9.x/bottts/svg?seed={id}";
 			var newUser = new UserModel
 			{

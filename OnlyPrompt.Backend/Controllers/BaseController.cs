@@ -22,6 +22,16 @@ namespace OnlyPrompt.Backend.Controllers
 		public Task<UserModel?> FindUserAsync(string userName, string email) => _db.Users.FirstOrDefaultAsync(x => x.Email == email || x.UserName == userName);
 		public Task<UserModel?> FindUserAsync(string emailOrUsername) => _db.Users.FirstOrDefaultAsync(x => x.Email == emailOrUsername || x.UserName == emailOrUsername);
 
+		public async Task<UserProfileModel?> GetUserProfileAsync()
+		{
+			var id = User.GetUserId();
+			if (id.HasValue == false)
+				return null;
+
+			var profile = await _db.UserProfiles.FirstOrDefaultAsync(x => x.Id == id.Value);
+			return profile;
+		}
+
 		public async Task<UserModel?> GetUserAsync()
 		{
 			var id = User.GetUserId();

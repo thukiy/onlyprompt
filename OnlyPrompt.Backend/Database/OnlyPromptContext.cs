@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using OnlyPrompt.Backend.Database.Core;
 using OnlyPrompt.Backend.Database.Models;
 
 namespace OnlyPrompt.Backend.Database
@@ -13,6 +14,40 @@ namespace OnlyPrompt.Backend.Database
 		public DbSet<SubscriptionTierModel> SubscriptionTiers { get; set; }
 		public DbSet<SubscriptionModel> Subscriptions { get; set; }
 		public DbSet<ReviewModel> Reviews { get; set; }
+
+		public OnlyPromptContext(DbContextOptions<OnlyPromptContext> options) : base(options)
+		{
+		}
+
+		private void HandleEntityTimestamps()
+		{
+			var entries = ChangeTracker.Entries<ITrackableEntity>();
+			var now = DateTime.UtcNow;
+			foreach (var entry in entries)
+			{
+				if (entry.State == EntityState.Added)
+				{
+					entry.Entity.CreatedAt = now;
+					entry.Entity.UpdatedAt = now;
+				}
+				else if (entry.State == EntityState.Modified)
+				{
+					entry.Entity.UpdatedAt = now;
+				}
+			}
+		}
+
+		public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+		{
+			HandleEntityTimestamps();
+			return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+		}
+
+		public override int SaveChanges(bool acceptAllChangesOnSuccess)
+		{
+			HandleEntityTimestamps();
+			return base.SaveChanges(acceptAllChangesOnSuccess);
+		}
 
 		protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 		{

@@ -7,6 +7,7 @@ using OnlyPrompt.Backend.Database;
 using OnlyPrompt.Backend.Database.Models;
 using OnlyPrompt.Backend.Services.Jwt;
 using OnlyPrompt.Backend.Utils;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +39,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 	});
 
 builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(opts => opts.AddScalarTransformers());
 
 var app = builder.Build();
 
@@ -46,6 +47,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
 	app.MapOpenApi();
+	app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();

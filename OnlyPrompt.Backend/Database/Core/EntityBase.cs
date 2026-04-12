@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OnlyPrompt.Backend.Database.Core
 {
-	public class EntityBase : IEntity
+	public class EntityBase : IEntity, ITrackableEntity
 	{
 		[Key]
 		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]

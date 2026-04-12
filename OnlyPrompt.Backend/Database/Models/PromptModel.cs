@@ -13,19 +13,23 @@ namespace OnlyPrompt.Backend.Database.Models
 		public Guid CreatorId { get; set; }
 
 		[DeleteBehavior(DeleteBehavior.Cascade)]
-		public required virtual UserModel Creator { get; set; }
+		public virtual UserModel Creator { get; set; }
 
 		[Required]
 		[ForeignKey(nameof(Category))]
 		public Guid CategoryId { get; set; }
 
 		[DeleteBehavior(DeleteBehavior.Cascade)]
-		public required virtual CategoryModel Category { get; set; }
+		public virtual CategoryModel Category { get; set; }
 
 		[MaxLength(200)]
 		public required string Title { get; set; }	
-		public required string Content { get; set; }
 
+		[MaxLength(4000)]
+		public required string Prompt { get; set; }
+
+		[MaxLength(1000)]
+		public required string Description { get; set; }
 
 		[MaxLength(ModelConstants.MaxSlugLength)]
 		[Column(TypeName = "citext")]

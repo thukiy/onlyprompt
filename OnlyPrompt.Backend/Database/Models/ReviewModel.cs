@@ -5,9 +5,12 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace OnlyPrompt.Backend.Database.Models
 {
-	[Index(nameof(ReviewerId), nameof(PromptId), IsUnique = true)]
-	public class ReviewModel : EntityBase	
+	[PrimaryKey(nameof(ReviewerId), nameof(PromptId))]
+	public class ReviewModel	: ITrackableEntity
 	{
+		public DateTime CreatedAt { get; set; }
+		public DateTime UpdatedAt { get; set; }
+
 		[Required]
 		[ForeignKey(nameof(Reviewer))]
 		public Guid ReviewerId { get; set; }
