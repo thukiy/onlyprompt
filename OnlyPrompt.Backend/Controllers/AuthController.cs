@@ -31,7 +31,7 @@ namespace OnlyPrompt.Backend.Controllers
 
 		[AllowAnonymous]
 		[HttpPost("login")]
-		public async Task<Results<Ok, BadRequest<string>, NotFound<string>>> LoginAsync([FromBody] ApiLoginRequest request)
+		public async Task<Results<Ok, RedirectHttpResult, BadRequest<string>, NotFound<string>>> LoginAsync([FromBody] ApiLoginRequest request, [FromQuery]string redirect = null)
 		{
 			var user = await FindUserAsync(request.UserNameOrEmail);
 			if (user is null)
@@ -46,6 +46,9 @@ namespace OnlyPrompt.Backend.Controllers
 
 			var token = _jwtService.BuildToken(user, out var validUntil);
 			this.Response.Cookies.Append("jwt", token, AuthCookieOptions.Copy(c => c.Expires = validUntil));
+			if (string.IsNullOrEmpty(redirect) == false)
+				return TypedResults.Redirect(redirect, false);
+
 			return TypedResults.Ok();
 		}
 

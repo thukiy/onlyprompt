@@ -13,6 +13,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["OnlyPrompt.Backend/OnlyPrompt.Backend.csproj", "OnlyPrompt.Backend/"]
+ADD ["OnlyPrompt.Frontend", "OnlyPrompt.Backend/wwwroot"]
 RUN dotnet restore "./OnlyPrompt.Backend/OnlyPrompt.Backend.csproj"
 COPY . .
 WORKDIR "/src/OnlyPrompt.Backend"

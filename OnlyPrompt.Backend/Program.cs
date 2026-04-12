@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Rewrite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Microsoft.Identity.Web;
 using Microsoft.IdentityModel.Tokens;
@@ -11,6 +14,7 @@ using OnlyPrompt.Backend.Services.Jwt;
 using OnlyPrompt.Backend.Utils;
 using Scalar.AspNetCore;
 using System.Text;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
@@ -25,10 +29,14 @@ builder.Services.AddDbContext<OnlyPromptContext>(opts =>
 builder.Services.AddSingleton<IPasswordHasher<UserModel>, PasswordHasher<UserModel>>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddAutoMapper(AutoMapperSetup.Setup);
-
+builder.Services.AddValidation(opts =>
+{
+	opts.MaxDepth = 10;
+});
 builder.Services.AddAuthorization();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-	.AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, opts => {
+	.AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, opts =>
+	{
 		opts.TokenValidationParameters = new TokenValidationParameters
 		{
 			ValidateIssuer = true,
@@ -45,13 +53,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 			{
 				if (context.Request.Cookies.ContainsKey("jwt"))
 					context.Token = context.Request.Cookies["jwt"];
-				
+
 				return Task.CompletedTask;
 			}
 		};
 	});
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(jsonOpts =>
+{
+	jsonOpts.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+});
 builder.Services.AddOpenApi(opts => opts.AddScalarTransformers());
 
 var app = builder.Build();
@@ -65,10 +76,28 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+var rewrite = new RewriteOptions()
+	.AddRewrite(@"^(?!scalar\/?|api\/?)([^.]+)$", "$1.html", skipRemainingRules: true);
+
+app.UseRewriter(rewrite);
 app.UseAuthorization();
+if (app.Environment.IsDevelopment())
+{
+	var dir = Path.GetFullPath("./../OnlyPrompt.Frontend");
+	app.UseStaticFiles(new StaticFileOptions
+	{
+		FileProvider = new PhysicalFileProvider(dir),
+		RedirectToAppendTrailingSlash = true,
+		HttpsCompression = HttpsCompressionMode.Compress,
+	});
+}
+else
+{
+	app.UseStaticFiles();
+}
 
 app.MapControllers();
-
+app.MapFallbackToFile("/login.html");
 using var scope = app.Services.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<OnlyPromptContext>();
 await db.Database.MigrateAsync();
