@@ -1,11 +1,5 @@
-import {
-  initRouter,
-  Route,
-  ViewChild,
-  Component,
-  ComponentInput,
-  ComponentDefinition,
-} from "./node-pwa.js";
+import { initRouter, Route, ViewChild, Component, ComponentInput, ComponentDefinition } from "./node-pwa.js";
+import { IntInput } from "./utils.js";
 
 class TestComponent extends Component {
   static get definition() {
@@ -21,14 +15,15 @@ class TestComponent extends Component {
     });
   }
 
-  count = new ComponentInput(0);
+  count = new ComponentInput(0, IntInput);
   name = new ComponentInput("World");
 
   incrementCount() {
-    this.count++;
+    const currentCount = this.count();
+    this.count.set(currentCount + 1);
   }
 }
 
 const route1 = new Route("counter", TestComponent);
 const route2 = new Route("counter/:count", TestComponent);
-initRouter("routerOutlet", "styleOutlet", [route1, route2]);
+initRouter("routerOutlet", [route1, route2]);

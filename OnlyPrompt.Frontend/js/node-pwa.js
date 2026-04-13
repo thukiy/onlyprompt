@@ -211,9 +211,9 @@ export class Component extends EventTarget {
     throw new Error("Component definition is not defined");
   }
 
-  onInit() {}
-  onBeforeRender() {}
-  onAfterRender() {}
+  onInit() { }
+  onBeforeRender() { }
+  onAfterRender() { }
   onDestroy() {
     this._eventBindings.forEach((b) => b.detach());
   }
@@ -221,26 +221,21 @@ export class Component extends EventTarget {
 
 // ─── Router init ───
 
-export function initRouter(outletId, includeId, routes) {
+export function initRouter(outletId, routes) {
   const outletRef = document.getElementById(outletId);
-  const includeRef = document.getElementById(includeId);
   if (!outletRef) {
     console.error(`Outlet element with id '${outletId}' not found`);
     return null;
   }
-  if (!includeRef) {
-    console.error(`Include element with id '${includeId}' not found`);
-    return null;
-  }
-  return new Router(outletRef, includeRef, routes);
+  return new Router(outletRef, routes);
 }
 
 // ─── Router ───
 
 export class Router {
-  constructor(outletRef, includeRef, routes) {
+  constructor(outletRef, routes) {
     this.outletRef = outletRef;
-    this.includeRef = includeRef;
+    this.shadowRoot = outletRef.attachShadow({ mode: "open" });
     this.routes = routes;
     this.templateCache = new Map();
     this.activeController = null;
@@ -248,8 +243,7 @@ export class Router {
     this._boundUpdateHandler = null;
     this._rendering = false;
     this._pendingUpdate = false;
-    outletRef.textContent = "Loading...";
-    includeRef.innerHTML = "";
+    this.shadowRoot.textContent = "Loading...";
     navigation.addEventListener("navigate", this.handleNavigate.bind(this));
   }
 
@@ -312,7 +306,10 @@ export class Router {
   }
 
   insertIncludes(route) {
-    this.includeRef.innerHTML = "";
+    // Remove previous component styles from shadow root
+    this.shadowRoot
+      .querySelectorAll("link[data-component-style]")
+      .forEach((l) => l.remove());
     const paths = route.ComponentDefinition.stylesPath;
     if (!paths) return;
     const list = Array.isArray(paths) ? paths : [paths];
@@ -320,7 +317,8 @@ export class Router {
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = p;
-      this.includeRef.appendChild(link);
+      link.setAttribute("data-component-style", "");
+      this.shadowRoot.appendChild(link);
     }
   }
 
@@ -335,13 +333,20 @@ export class Router {
     const result = this.activeTemplate.render(this.activeController);
     this.activeRenderResult = result;
 
-    // Clear outlet, append fragment
-    this.outletRef.textContent = "";
-    this.outletRef.appendChild(result.fragment);
+    // Clear shadow root content (keep style links), append fragment
+    for (const child of Array.from(this.shadowRoot.childNodes)) {
+      if (
+        child.nodeType !== Node.ELEMENT_NODE ||
+        !child.hasAttribute("data-component-style")
+      ) {
+        child.remove();
+      }
+    }
+    this.shadowRoot.appendChild(result.fragment);
 
-    // Wire events + two-way bindings on the live DOM
-    this.wireEvents(this.activeController, this.outletRef);
-    this.wireViewChildren(this.activeController, this.outletRef);
+    // Wire events + two-way bindings on the live shadow DOM
+    this.wireEvents(this.activeController, this.shadowRoot);
+    this.wireViewChildren(this.activeController, this.shadowRoot);
 
     this.activeController.onAfterRender();
     this._rendering = false;
