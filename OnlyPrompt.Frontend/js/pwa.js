@@ -263,6 +263,7 @@ export class Router {
         this._boundUpdateHandler,
       );
       this.renderActiveComponent();
+      history.pushState(null, "", routeMatch.path);
     }
   }
 
