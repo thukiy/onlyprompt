@@ -16,7 +16,7 @@ export class Route {
   constructor(pattern, componentClass) {
     this.id = crypto.randomUUID();
     this.componentClass = componentClass;
-    this.ComponentDefinition = componentClass.definition;
+    this.componentDefinition = componentClass.definition;
     this.fragments = pattern.split("/");
   }
 
@@ -27,9 +27,7 @@ export class Route {
       params[key] = value;
     });
 
-    const pathFragments = parsedUrl.pathname
-      .split("/")
-      .filter((f) => f.length > 0);
+    const pathFragments = parsedUrl.pathname.split("/");
 
     for (let i = 0; i < this.fragments.length; i++) {
       const fragment = this.fragments[i];
@@ -144,12 +142,14 @@ export class ComponentDefinition {
       templatesPath: null,
       template: null,
       stylesPath: null,
+      style: null,
       scriptsPath: null,
     },
   ) {
     this.templatesPath = options.templatesPath;
     this.template = options.template;
     this.stylesPath = options.stylesPath;
+    this.style = options.style;
     this.scriptsPath = options.scriptsPath;
   }
 }
@@ -257,6 +257,7 @@ export class Router {
   }
 
   async handleNavigate(event) {
+    if (event.navigationType === 'replace' && event.destination.url === this.activeRoute) return;
     const routeMatch = this.findMatchingRoute(event.destination.url);
     if (!routeMatch) return;
 
@@ -270,6 +271,7 @@ export class Router {
     this.destroyCurrent();
     this.activeController = controller;
     this.activeTemplate = template;
+    this.activeRoute = event.destination.url;
     this.insertIncludes(routeMatch.route);
 
     this._boundUpdateHandler = this.handleUpdateRequest.bind(this);
@@ -279,7 +281,7 @@ export class Router {
     );
 
     this.renderActiveComponent();
-    history.pushState(null, "", routeMatch.path);
+    history.replaceState({}, "", event.destination.url);
   }
 
   destroyCurrent() {
@@ -308,9 +310,17 @@ export class Router {
   insertIncludes(route) {
     // Remove previous component styles from shadow root
     this.shadowRoot
-      .querySelectorAll("link[data-component-style]")
+      .querySelectorAll("link[data-component-style], style[data-component-style]")
       .forEach((l) => l.remove());
-    const paths = route.ComponentDefinition.stylesPath;
+
+    if (route.componentDefinition.style) {
+      const styleEl = document.createElement("style");
+      styleEl.textContent = route.componentDefinition.style;
+      styleEl.setAttribute("data-component-style", "");
+      this.shadowRoot.appendChild(styleEl);
+    }
+
+    const paths = route.componentDefinition.stylesPath;
     if (!paths) return;
     const list = Array.isArray(paths) ? paths : [paths];
     for (const p of list) {
@@ -400,20 +410,20 @@ export class Router {
     const allElements = root.querySelectorAll("*");
 
     allElements.forEach((element) => {
+      // ─── Two-way bindings from __templateMeta ───
+      if (element.__templateMeta) {
+        for (const meta of element.__templateMeta) {
+          if (meta.bracket === "[()]" && meta.expression) {
+            const domProp = meta.name.replace(/^\(|\)$/g, ""); // strip parens
+            this._bindTwoWay(controller, element, domProp, meta.expression);
+          }
+        }
+      }
+
+      // ─── Event bindings from DOM attributes ───
       for (const attr of Array.from(element.attributes)) {
         const name = attr.name;
 
-        // ─── Two-way binding: [(prop)]="field" ───
-        const twoWayMatch = name.match(/^\[\((\w+)\)\]$/);
-        if (twoWayMatch) {
-          const domProp = twoWayMatch[1]; // e.g. "value"
-          const field = attr.value.trim(); // e.g. "name" (controller property)
-
-          this._bindTwoWay(controller, element, domProp, field);
-          continue;
-        }
-
-        // ─── Event binding: (event)="handler()" ───
         const eventMatch = name.match(/^\((\w+)\)$/);
         if (eventMatch) {
           const eventName = eventMatch[1];

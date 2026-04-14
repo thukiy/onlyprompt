@@ -152,6 +152,34 @@ export function parseDate(input, format) {
   return new Date(year, month - 1, day, hour, minute, second, ms);
 }
 
+export function formatDate(date, spec) {
+  const pad = (n, l = 2) => String(n).padStart(l, "0");
+  const tokens = {
+    yyyy: date.getFullYear(),
+    yy: String(date.getFullYear()).slice(-2),
+    MM: pad(date.getMonth() + 1),
+    M: date.getMonth() + 1,
+    dd: pad(date.getDate()),
+    d: date.getDate(),
+    HH: pad(date.getHours()),
+    H: date.getHours(),
+    hh: pad(date.getHours() % 12 || 12),
+    h: date.getHours() % 12 || 12,
+    mm: pad(date.getMinutes()),
+    m: date.getMinutes(),
+    ss: pad(date.getSeconds()),
+    s: date.getSeconds(),
+    fff: pad(date.getMilliseconds(), 3),
+  };
+  let result = spec;
+  for (const [tok, val] of Object.entries(tokens).sort(
+    (a, b) => b[0].length - a[0].length,
+  )) {
+    result = result.replaceAll(tok, String(val));
+  }
+  return result;
+}
+
 // ─── Input transform presets ───
 
 export const IntInput = { transform: parseInt };

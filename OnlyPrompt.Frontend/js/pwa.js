@@ -136,6 +136,7 @@ export class ComponentDefinition {
       templatesPath: null,
       template: null,
       stylesPath: null,
+      style: null,
       scriptsPath: null,
     },
   ) {
@@ -199,9 +200,9 @@ export class Component extends EventTarget {
     throw new Error("Component definition is not defined");
   }
 
-  onInit() {}
-  onBeforeRender() {}
-  onAfterRender() {}
+  onInit() { }
+  onBeforeRender() { }
+  onAfterRender() { }
   onDestroy() {
     this._eventListeners.forEach((listener) => listener.detach());
   }
