@@ -1,0 +1,41 @@
+/*
+  This file contains global base styles and resets
+  --> ensures consistent spacing, font usage, and box sizing
+  across all elements in the application
+*/
+
+/* Reset default browser styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+}
+
+/* Global body styling */
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Form errors */
+.form-error {
+  color: red;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+}
+
+.form-error ul {
+  list-style: none;
+  padding-left: 0;
+  list-style: '*'; 
+}
+
+.form-error li {
+  margin-bottom: 0.25rem;
+}
+
+.form-error li .error {
+  color: red;
+  font-style: italic;
+}
