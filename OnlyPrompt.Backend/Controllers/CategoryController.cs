@@ -15,7 +15,7 @@ namespace OnlyPrompt.Backend.Controllers
 {
 	[ApiController]
 	[Route("api/v1/categories")]
-	[Authorize(Roles = ModelConstants.AdminRole, AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+	[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
 	public class CategoryController : BaseController
 	{
 		private static ValidationProblem SlugExistsProblem = TypedResults.ValidationProblem(new Dictionary<string, string[]>
@@ -53,6 +53,7 @@ namespace OnlyPrompt.Backend.Controllers
 		}
 
 		[HttpPost]
+		[Authorize(Roles = ModelConstants.AdminRole)]
 		public async Task<Results<Ok<ApiCategory>, ValidationProblem>> CreateCategoryAsync([FromBody] ApiCreateCategoryRequest request)
 		{
 			var exists = await _db.Categories.AnyAsync(c => c.Slug == request.Slug);
@@ -69,6 +70,7 @@ namespace OnlyPrompt.Backend.Controllers
 		}
 
 		[HttpPut("{id}")]
+		[Authorize(Roles = ModelConstants.AdminRole)]
 		public async Task<Results<Ok<ApiCategory>, NotFound<string>, ValidationProblem>> UpdateCategoryAsync(Identifier id, [FromBody] ApiUpdateCategoryRequest request)
 		{
 			var category = await _db.Categories.FindByIdentifierAsync(id);
@@ -95,6 +97,7 @@ namespace OnlyPrompt.Backend.Controllers
 		}
 
 		[HttpDelete("{id}")]
+		[Authorize(Roles = ModelConstants.AdminRole)]
 		public async Task<Results<NoContent, BadRequest<string>, NotFound<string>>> DeleteCategoryAsync(Identifier id, [FromQuery] Identifier? replaceWith = null)
 		{
 			var hasPrompts = await _db.Prompts.AnyAsync(p => p.CategoryId == id.Id);

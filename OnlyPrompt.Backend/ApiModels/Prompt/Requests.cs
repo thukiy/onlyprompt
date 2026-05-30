@@ -1,6 +1,4 @@
-﻿using OnlyPrompt.Backend.Utils;
-
-namespace OnlyPrompt.Backend.ApiModels.Prompt
+﻿namespace OnlyPrompt.Backend.ApiModels.Prompt
 {
-	public record ApiCreatePromptRequest(string Title, string Description, string Content, Identifier Category, int? SubscriptionTier, string Slug);
+	public record ApiCreatePromptRequest(string Title, string Description, string Content, string Category, int? SubscriptionTier, string? Slug, string? ExampleOutput, string? ExampleImageUrl, decimal? Price);
 }

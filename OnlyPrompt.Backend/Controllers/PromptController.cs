@@ -65,11 +65,14 @@ namespace OnlyPrompt.Backend.Controllers
 				.Select(x => new ApiMinimalPrompt(
 					x.Id,
 					x.Title,
+					x.Description,
 					x.UpdatedAt,
 					x.CreatorId,
 					x.Creator.Profile.DisplayName,
-					x.SubscriptionTier.Level,
-					x.SubscriptionTier.Name,
+					x.Creator.Profile.AvatarUrl,
+					x.ExampleImageUrl,
+					x.SubscriptionTier == null ? (int?)null : x.SubscriptionTier.Level,
+					x.SubscriptionTier == null ? null : x.SubscriptionTier.Name,
 					x.Reviews.Average(r => (double?)r.Rating),
 					x.SubscriptionTier == null || x.Creator.Subscribers.Any(s => s.SubscriberId == userId && x.SubscriptionTier.Level < s.SubscriptionTier.Level)
 				)).ToArrayAsync();
@@ -115,7 +118,7 @@ namespace OnlyPrompt.Backend.Controllers
 		{
 			var userId = User.GetUserId();
 
-			var category = await _db.Categories.FindByIdentifierAsync(request.Category);
+			var category = await _db.Categories.FindByIdentifierAsync(new Identifier(request.Category));
 			if (category is null)
 				return TypedResults.NotFound("Category not found");
 
@@ -141,6 +144,9 @@ namespace OnlyPrompt.Backend.Controllers
 				Title = request.Title,
 				Description = request.Description,
 				Prompt = request.Content,
+				ExampleOutput = request.ExampleOutput,
+				ExampleImageUrl = request.ExampleImageUrl,
+				Price = request.Price,
 				CreatorId = userId.Value,
 				SubscriptionTier = subscriptionTier,
 				Category = category,

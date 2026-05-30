@@ -151,32 +151,50 @@
       function feedImg(id) {
         return `/images/content/feed${(parseInt(id.slice(-1), 16) % 4) + 1}.png`;
       }
-      function creatorImg(id) {
-        return `/images/content/creator${(parseInt(id.slice(-1), 16) % 6) + 1}.png`;
-      }
-
       function renderCard(prompt) {
         const locked = !prompt.canAccess;
+        const liked = localStorage.getItem(`prompt-liked-${prompt.id}`) === "true";
+        const saved = localStorage.getItem(`prompt-saved-${prompt.id}`) === "true";
         return `
         <div class="post-card${locked ? " post-locked" : ""}" onclick="location.href='/post-detail?id=${prompt.id}'">
           <div class="post-header">
-            <img class="post-avatar" src="${creatorImg(prompt.creatorId)}" alt="${prompt.creatorName}">
+            <img class="post-avatar" src="${prompt.creatorAvatarUrl || '../images/content/cat.png'}" alt="${prompt.creatorName}">
             <div class="post-author">
               <span class="post-name">${prompt.creatorName}</span>
             </div>
             <span class="post-date">${timeAgo(prompt.timeStamp)}</span>
           </div>
           <div class="post-content">
-            <img class="post-image${locked ? ' post-image-locked' : ''}" src="${feedImg(prompt.id)}" alt="${prompt.title}">
+            ${prompt.exampleImageUrl ? `<img class="post-image${locked ? ' post-image-locked' : ''}" src="${prompt.exampleImageUrl}" alt="${prompt.title}">` : `<img class="post-image${locked ? ' post-image-locked' : ''}" src="${feedImg(prompt.id)}" alt="${prompt.title}">`}
             <h3 class="post-title" style="margin-top:10px">${prompt.title}</h3>
+            <p class="post-description">${prompt.description || ''}</p>
             ${locked ? `<p class="post-locked-msg"><i class="bi bi-lock-fill"></i> ${prompt.tierName ?? 'Paid'} tier required</p>` : ''}
             ${renderStars(prompt.averageRating)}
           </div>
           <div class="post-actions">
-            <button class="action-btn share-btn" onclick="event.stopPropagation(); navigator.clipboard.writeText(location.origin+'/post-detail?id=${prompt.id}')"><i class="bi bi-share"></i></button>
+            <button class="action-btn like-btn ${liked ? 'active' : ''}" onclick="toggleFeedState(event, 'liked', '${prompt.id}')"><i class="bi ${liked ? 'bi-heart-fill' : 'bi-heart'}"></i> <span>${liked ? 'Liked' : 'Like'}</span></button>
+            <button class="action-btn comment-btn" onclick="event.stopPropagation(); location.href='/post-detail?id=${prompt.id}#rating-section'"><i class="bi bi-chat"></i> <span>Review</span></button>
+            <button class="action-btn share-btn" onclick="sharePrompt(event, '${prompt.id}')"><i class="bi bi-share"></i> <span>Share</span></button>
+            <button class="action-btn save-btn ${saved ? 'active' : ''}" onclick="toggleFeedState(event, 'saved', '${prompt.id}')"><i class="bi ${saved ? 'bi-bookmark-fill' : 'bi-bookmark'}"></i> <span>${saved ? 'Saved' : 'Save'}</span></button>
           </div>
         </div>`;
       }
+
+      window.toggleFeedState = function(event, type, id) {
+        event.stopPropagation();
+        const key = `prompt-${type}-${id}`;
+        const next = localStorage.getItem(key) !== "true";
+        localStorage.setItem(key, next);
+        loadFeed(
+          document.querySelector(".filter-btn.active")?.dataset.sort || "date",
+          document.querySelector(".filter-btn.active")?.dataset.ascending === "true"
+        );
+      };
+
+      window.sharePrompt = function(event, id) {
+        event.stopPropagation();
+        navigator.clipboard.writeText(`${location.origin}/post-detail?id=${id}`);
+      };
 
       async function loadFeed(sortBy = "date", ascending = false) {
         grid.innerHTML = "";

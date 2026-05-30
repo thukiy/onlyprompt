@@ -31,6 +31,13 @@ namespace OnlyPrompt.Backend.Database.Models
 		[MaxLength(1000)]
 		public required string Description { get; set; }
 
+		[MaxLength(4000)]
+		public string? ExampleOutput { get; set; }
+
+		public string? ExampleImageUrl { get; set; }
+
+		public decimal? Price { get; set; }
+
 		[MaxLength(ModelConstants.MaxSlugLength)]
 		[Column(TypeName = "citext")]
 		public required string Slug { get; set; }

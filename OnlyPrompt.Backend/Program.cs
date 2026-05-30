@@ -109,5 +109,54 @@ app.MapFallbackToFile("/login.html");
 using var scope = app.Services.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<OnlyPromptContext>();
 await db.Database.MigrateAsync();
+await EnsurePromptDetailColumnsAsync(db);
+await SeedDefaultCategoriesAsync(db);
 
 app.Run();
+
+static async Task EnsurePromptDetailColumnsAsync(OnlyPromptContext db)
+{
+	await db.Database.ExecuteSqlRawAsync("""
+		ALTER TABLE "Prompts"
+		ADD COLUMN IF NOT EXISTS "ExampleImageUrl" text;
+	""");
+
+	await db.Database.ExecuteSqlRawAsync("""
+		ALTER TABLE "Prompts"
+		ADD COLUMN IF NOT EXISTS "ExampleOutput" character varying(4000);
+	""");
+
+	await db.Database.ExecuteSqlRawAsync("""
+		ALTER TABLE "Prompts"
+		ADD COLUMN IF NOT EXISTS "Price" numeric;
+	""");
+}
+
+static async Task SeedDefaultCategoriesAsync(OnlyPromptContext db)
+{
+	var defaults = new[]
+	{
+		("creative-writing", "Creative Writing"),
+		("coding", "Coding"),
+		("art", "Art"),
+		("marketing", "Marketing"),
+		("video", "Video"),
+		("data", "Data")
+	};
+
+	foreach (var (slug, name) in defaults)
+	{
+		if (await db.Categories.AnyAsync(c => c.Slug == slug))
+			continue;
+
+		db.Categories.Add(new CategoryModel
+		{
+			Id = Guid.CreateVersion7(),
+			Slug = slug,
+			Name = name,
+			Description = $"{name} prompts"
+		});
+	}
+
+	await db.SaveChangesAsync();
+}
