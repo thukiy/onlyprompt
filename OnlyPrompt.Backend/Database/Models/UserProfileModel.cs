@@ -24,6 +24,6 @@ namespace OnlyPrompt.Backend.Database.Models
 		public string? Specialities { get; set; }
 
 		public virtual UserModel User { get; set; }
-		public bool IsPublic { get; set; } = false;
+		public bool IsPublic { get; set; } = true;
 	}
 }

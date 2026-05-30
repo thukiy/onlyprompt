@@ -76,17 +76,25 @@ namespace OnlyPrompt.Backend.Controllers
 		public async Task<ApiCreatorCard[]> GetCreatorsAsync(
 			[Range(0, int.MaxValue)] int offset = 0,
 			[Range(1, 100)] int limit = 20,
-			[FromQuery] string sort = "popular"
+			[FromQuery] string sort = "popular",
+			[FromQuery] string? search = null
 		)
 		{
 			var userId = User.GetUserId();
-			var query = _db.UserProfiles.Where(up => up.IsPublic && up.Id != userId);
+			var query = _db.UserProfiles.Where(up => up.Id != userId);
+			if (string.IsNullOrWhiteSpace(search) == false)
+				query = query.Where(up =>
+					up.DisplayName.Contains(search) ||
+					up.Slug.Contains(search) ||
+					up.User.UserName.Contains(search) ||
+					(up.Bio != null && up.Bio.Contains(search)));
 
 			var projected = query.Select(up => new ApiCreatorCard(
 				up.Id,
 				up.DisplayName,
 				up.Slug,
 				up.Bio,
+				up.AvatarUrl,
 				_db.Reviews.Where(r => r.Prompt.CreatorId == up.Id).Average(r => (double?)r.Rating) ?? 0.0,
 				_db.Subscriptions.Count(s => s.SubscribedToId == up.Id),
 				_db.Prompts.Count(p => p.CreatorId == up.Id),

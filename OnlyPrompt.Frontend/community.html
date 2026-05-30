@@ -43,8 +43,8 @@
 
         <div id="creators-empty" style="display:none; text-align:center; padding:60px 20px; color:#64748b;">
           <i class="bi bi-people" style="font-size:3rem; display:block; margin-bottom:16px;"></i>
-          <h3 style="margin-bottom:8px;">No creators found</h3>
-          <p>Check back later for new creators to follow.</p>
+          <h3 id="creators-empty-title" style="margin-bottom:8px;">No creators found</h3>
+          <p id="creators-empty-text">Check back later for new creators to follow.</p>
         </div>
 
         <div id="creators-error" style="display:none; text-align:center; padding:60px 20px; color:#ef4444;">
@@ -72,10 +72,6 @@
       .then(data => document.getElementById('topbar-container').innerHTML = data);
 
     // ── Helpers ──────────────────────────────────────────────────────
-    function creatorImg(id) {
-      return `/images/content/creator${(parseInt(id.slice(-1), 16) % 6) + 1}.png`;
-    }
-
     function renderStars(rating) {
       if (!rating) return '';
       const stars = Math.round(rating);
@@ -86,7 +82,7 @@
       return `
       <div class="creator-card">
         <img class="creator-avatar"
-             src="${creatorImg(c.userId)}"
+             src="${c.avatarUrl || '../images/content/cat.png'}"
              alt="${c.displayName}"
              style="cursor:pointer"
              onclick="location.href='/profile?id=${c.userId}'">
@@ -136,21 +132,46 @@
     // ── Load Creators ────────────────────────────────────────────────
     const grid     = document.getElementById('creators-grid');
     const emptyEl  = document.getElementById('creators-empty');
+    const emptyTitle = document.getElementById('creators-empty-title');
+    const emptyText = document.getElementById('creators-empty-text');
     const errorEl  = document.getElementById('creators-error');
     const errorMsg = document.getElementById('creators-error-msg');
 
-    async function loadCreators(sort = 'popular') {
+    let activeSort = 'popular';
+    let currentSearch = new URLSearchParams(location.search).get('search') || '';
+
+    function getSearchTerm() {
+      return currentSearch.trim();
+    }
+
+    async function loadCreators(sort = activeSort) {
+      activeSort = sort;
       grid.innerHTML = '';
       emptyEl.style.display = 'none';
       errorEl.style.display  = 'none';
 
       try {
-        const res = await fetch(`/api/v1/profiles?sort=${sort}&limit=50`);
+        const params = new URLSearchParams({
+          sort,
+          limit: '50'
+        });
+        const search = getSearchTerm();
+        if (search) params.set('search', search);
+
+        const res = await fetch(`/api/v1/profiles?${params}`);
         if (res.status === 401) { location.href = '/login'; return; }
         if (!res.ok) throw new Error(`Server error ${res.status}`);
 
         const creators = await res.json();
-        if (creators.length === 0) { emptyEl.style.display = 'block'; return; }
+        if (creators.length === 0) {
+          const search = getSearchTerm();
+          emptyTitle.textContent = search ? 'No matching creators' : 'No creators found';
+          emptyText.textContent = search
+            ? `No creator matches "${search}". Try another name or clear the search.`
+            : 'Create another local user to see creators here.';
+          emptyEl.style.display = 'block';
+          return;
+        }
 
         grid.innerHTML = creators.map(renderCard).join('');
 
@@ -171,6 +192,11 @@
         loadCreators(btn.dataset.sort);
       });
     });
+
+    window.applyCreatorSearch = (value) => {
+      currentSearch = value.trim();
+      loadCreators(activeSort);
+    };
 
     loadCreators();
   </script>
