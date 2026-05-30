@@ -46,7 +46,7 @@ namespace OnlyPrompt.Backend.Controllers
 				return TypedResults.NotFound($"No subscription tier found for user {subscribeToId} with level {level.Value}");
 
 			var existingSubscription = await _db.Subscriptions.FirstOrDefaultAsync(
-				sub => subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug
+				sub => (subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug)
 				&& sub.SubscriberId == userId
 			);
 
@@ -91,7 +91,7 @@ namespace OnlyPrompt.Backend.Controllers
 			var userId = User.GetUserId();
 			var subscription = await _db.Subscriptions
 				.Where(
-					sub => subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug
+					sub => (subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug)
 					&& sub.SubscriberId == userId
 				)
 				.ProjectTo<ApiSubscription>(_mapper.ConfigurationProvider)
@@ -106,7 +106,7 @@ namespace OnlyPrompt.Backend.Controllers
 			var userId = User.GetUserId();
 			var count = await _db.Subscriptions
 				.Where(
-					sub => subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug
+					sub => (subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug)
 					&& sub.SubscriberId == userId
 				)
 				.ExecuteDeleteAsync();

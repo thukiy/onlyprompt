@@ -62,7 +62,6 @@ namespace OnlyPrompt.Backend.Controllers
 		{
 			var userId = User.GetUserId();
 			var profile = await _db.UserProfiles.OfIdentifer(id)
-				.Where(up => up.IsPublic || up.Id == userId)
 				.ProjectTo<ApiUserProfile>(_mapper.ConfigurationProvider)
 				.FirstOrDefaultAsync();
 
