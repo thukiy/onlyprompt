@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="../css/login.css">
   <link rel="stylesheet" href="../css/topbar.css">
    <link rel="stylesheet" href="../css/profile.css">
+  <script src="../js/profile-shared.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
@@ -28,24 +29,27 @@
         
         <section class="profile-header" style="display:flex;align-items:center;gap:32px;border-bottom:1px solid #e5e7eb;padding-bottom:24px;">
           
-          <img src="../images/content/cat.png" class="profile-avatar" style="width:110px;height:110px;border-radius:50%;object-fit:cover;">
+          <img id="profileAvatar" src="../images/content/cat.png" class="profile-avatar" style="width:110px;height:110px;border-radius:50%;object-fit:cover;">
           
           <div class="profile-info" style="flex:1;">
-            <h1 style="font-size:2rem;font-weight:700;margin-bottom:4px;">Sunny the Cat</h1>
-            <div style="color:#64748b;margin-bottom:8px;">
-              @sunny_the_cat <i class="bi bi-patch-check-fill" style="color:#3b82f6;"></i>
+            <h1 id="profileDisplayName" style="font-size:2rem;font-weight:700;margin-bottom:4px;">Loading...</h1>
+            <div id="profileSlug" style="color:#64748b;margin-bottom:8px;">
+              @profile <i class="bi bi-patch-check-fill" style="color:#3b82f6;"></i>
             </div>
 
-            <div style="margin-bottom:8px;">
-              🐾 Cat prompt creator | Nap enthusiast | AI Cat Content Curator<br>
-              Chasing lasers and building purrfect prompts.
+            <div id="profileBio" style="margin-bottom:8px;">
+              Loading profile...
             </div>
 
-            <div style="color:#64748b;">Cat City, Dreamland 🐈</div>
+            <div id="profileSpecialities" style="color:#64748b;"></div>
+            <div id="profileStats" style="display:flex;gap:18px;color:#64748b;margin-top:12px;font-size:0.95rem;">
+              <span><strong id="profileRating" style="color:#111827;">0.0</strong> rating</span>
+              <span><strong id="profileSubscribers" style="color:#111827;">0</strong> subscribers</span>
+            </div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px;">
-            <button class="login-button">Edit Profile</button>
+            <button class="login-button" onclick="location.href='settings.html'">Edit Profile</button>
             <button class="login-button" style="background:#f3f4f6;color:#111;box-shadow:none;">Share Profile</button>
           </div>
 
@@ -106,6 +110,35 @@
     fetch('/topbar.html')
       .then(r => r.text())
       .then(data => document.getElementById('topbar-container').innerHTML = data);
+
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileDisplayName = document.getElementById('profileDisplayName');
+    const profileSlug = document.getElementById('profileSlug');
+    const profileBio = document.getElementById('profileBio');
+    const profileSpecialities = document.getElementById('profileSpecialities');
+    const profileRating = document.getElementById('profileRating');
+    const profileSubscribers = document.getElementById('profileSubscribers');
+
+    async function loadOwnProfile() {
+      try {
+        const profile = await window.loadCurrentProfile();
+        profileDisplayName.textContent = profile.displayName || 'My Profile';
+        profileSlug.innerHTML = `@${profile.user?.userName || profile.slug || 'profile'} <i class="bi bi-patch-check-fill" style="color:#3b82f6;"></i>`;
+        profileBio.textContent = profile.bio || 'No bio yet.';
+        profileSpecialities.textContent = profile.specialities || 'No specialities added yet.';
+        profileRating.textContent = Number(profile.averageRating || 0).toFixed(1);
+        profileSubscribers.textContent = profile.subscribers || 0;
+
+        if (profile.avatarUrl) {
+          profileAvatar.src = profile.avatarUrl;
+        }
+      } catch (error) {
+        profileDisplayName.textContent = 'Profile unavailable';
+        profileBio.textContent = error.message;
+      }
+    }
+
+    loadOwnProfile();
   </script>
 </body>
 </html>
