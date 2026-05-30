@@ -42,9 +42,8 @@ DB_PASSWORD=onlyprompt
 - Docker (Deployment)
 
 ## Group members and their roles
-- Thuvaraka Yogarajah
-- Isabelle Nachbaur
-- Florian Klessascheck
-- Abdul Geylani Semiz
-
+- Thuvaraka Yogarajah - Initial project structure, HTML layout and API backend scaffold
+- Isabelle Nachbaur - Frontend pages, UI design, prompt creation flow, marketplace/profile features
+- Florian Klessascheck - Backend setup, authentication, database integration, Docker setup and utility/PWA experiments
+- Abdul Geylani Semiz - Dynamic API integration for dashboard feed, marketplace, post detail and community creator features
 
