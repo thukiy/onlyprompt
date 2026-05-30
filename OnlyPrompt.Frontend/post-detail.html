@@ -1,114 +1,331 @@
-<!-- OnlyPrompt - Settings page: 
-        - User preferences with tabs for profile, security, and notifications -->
+<!-- OnlyPrompt - Post Detail: dynamic prompt loaded via API -->
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OnlyPrompt - Post Detail</title>
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/base.css">
-  <link rel="stylesheet" href="../css/sidebar.css">
-  <link rel="stylesheet" href="../css/login.css">
-  <link rel="stylesheet" href="../css/topbar.css">
-  <link rel="stylesheet" href="../css/post-detail.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-</head>
-<body>
-  <div class="layout" style="display: flex; min-height: 100vh; background: var(--bg);">
-    
-    <div id="sidebar-container"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OnlyPrompt - Post Detail</title>
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/sidebar.css" />
+    <link rel="stylesheet" href="../css/login.css" />
+    <link rel="stylesheet" href="../css/topbar.css" />
+    <link rel="stylesheet" href="../css/post-detail.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+  </head>
+  <body>
+    <div
+      class="layout"
+      style="display: flex; min-height: 100vh; background: var(--bg)"
+    >
+      <div id="sidebar-container"></div>
 
-    <div style="flex:1; display: flex; flex-direction: column;">
-      
-      <div id="topbar-container"></div>
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <div id="topbar-container"></div>
 
-      <main class="post-detail-main">
-        <div class="post-detail-container">
-          <!-- Header -->
-          <div class="post-header">
-            <h1 class="post-title">Marketing Guru: Campaign Strategist</h1>
-            <div class="post-meta">
-              <span class="category">Marketing</span>
-              <span class="category">Business</span>
-              <span class="category">Copywriting</span>
-              <span class="updated">Updated: Oct 26, 2023</span>
+        <main class="post-detail-main">
+          <div class="post-detail-container" id="detail-content">
+            <!-- Loading -->
+            <div
+              id="detail-loading"
+              style="text-align: center; padding: 60px 20px; color: #64748b"
+            >
+              <i
+                class="bi bi-hourglass-split"
+                style="font-size: 2.5rem; display: block; margin-bottom: 12px"
+              ></i>
+              <p>Loading prompt...</p>
             </div>
-            <div class="post-stats">
-              <span><i class="bi bi-bookmark-star"></i> 2,109 Saves</span>
-              <span><i class="bi bi-eye"></i> 14.5k Views</span>
-            </div>
-          </div>
 
-          <!-- Prompt Content Section -->
-          <div class="prompt-section">
-            <h2>PROMPT</h2>
-            <div class="prompt-content">
-              <p>You are an expert marketing strategist and copywriter. I will provide a product name, target audience, and key benefits. Your goal is to create a comprehensive marketing campaign plan, including:</p>
-              <ul>
-                <li>Campaign objectives</li>
-                <li>Target Audience: [User Input]</li>
-                <li>Expected Output: A detailed marketing plan with channel strategy, messaging, and sample copy</li>
-                <li>Budget considerations and KPIs</li>
-              </ul>
+            <!-- Error -->
+            <div
+              id="detail-error"
+              style="
+                display: none;
+                text-align: center;
+                padding: 60px 20px;
+                color: #ef4444;
+              "
+            >
+              <i
+                class="bi bi-exclamation-circle"
+                style="font-size: 2.5rem; display: block; margin-bottom: 12px"
+              ></i>
+              <h3 id="detail-error-title">Prompt not found</h3>
+              <p
+                id="detail-error-msg"
+                style="color: #64748b; margin-top: 8px"
+              ></p>
+              <button
+                onclick="history.back()"
+                style="
+                  margin-top: 20px;
+                  padding: 10px 24px;
+                  background: #6366f1;
+                  color: #fff;
+                  border: none;
+                  border-radius: 10px;
+                  font-weight: 600;
+                  cursor: pointer;
+                "
+              >
+                Go Back
+              </button>
             </div>
-          </div>
 
-          <!-- Rating & Like -->
-          <div class="rating-section">
-            <div class="rating-stars">
-              <span><i class="bi bi-star-fill"></i> 4.9</span>
-              <span><i class="bi bi-star-fill"></i> 4.8 (241 Ratings)</span>
-            </div>
-            <button class="like-btn"><i class="bi bi-heart"></i> Like (212)</button>
-          </div>
-
-          <!-- Example Output Section -->
-          <div class="example-section">
-            <h2>EXAMPLE OUTPUT</h2>
-            <div class="example-content">
-              <h3>Generated Strategy 16px</h3>
-              <div class="example-output-text">
-                <p><strong>Output: EcoWare Campaign</strong></p>
-                <p><strong>Campaign Overview</strong><br>Target Persona: Sarah Jenkins, 28, Eco-conscious</p>
-                <p><strong>Key Messaging</strong><br>Channel Strategy<br>Sample Copy<br>Social<br>Email</p>
+            <!-- Content (hidden until loaded) -->
+            <div id="detail-body" style="display: none">
+              <!-- Header -->
+              <div class="post-header">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 16px;
+                  "
+                >
+                  <div
+                    id="creator-avatar"
+                    style="
+                      width: 42px;
+                      height: 42px;
+                      border-radius: 50%;
+                      background: #6366f1;
+                      color: #fff;
+                      font-weight: 700;
+                      font-size: 1.1rem;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      flex-shrink: 0;
+                    "
+                  ></div>
+                  <div>
+                    <span
+                      id="creator-name"
+                      style="font-weight: 600; font-size: 0.95rem"
+                    ></span>
+                    <span
+                      id="prompt-date"
+                      style="display: block; font-size: 0.8rem; color: #94a3b8"
+                    ></span>
+                  </div>
+                  <div style="margin-left: auto">
+                    <span id="tier-badge"></span>
+                  </div>
+                </div>
+                <h1 class="post-title" id="prompt-title"></h1>
+                <div class="post-meta">
+                  <span class="category" id="prompt-category"></span>
+                  <span class="updated" id="prompt-updated"></span>
+                </div>
+                <div class="post-stats">
+                  <span id="prompt-rating-stat"></span>
+                </div>
               </div>
-              <!-- Optional example image (if uploaded in create) -->
-              <div class="example-image" style="display: none;">
-                <img src="#" alt="Example Output Image">
+
+              <!-- Description -->
+              <div class="prompt-section" id="desc-section">
+                <h2>DESCRIPTION</h2>
+                <div class="prompt-content">
+                  <p id="prompt-description"></p>
+                </div>
+              </div>
+
+              <!-- Prompt Content (only if accessible) -->
+              <div class="prompt-section" id="prompt-content-section">
+                <h2>PROMPT</h2>
+                <div
+                  class="prompt-content"
+                  id="prompt-body"
+                  style="
+                    white-space: pre-wrap;
+                    font-family: monospace;
+                    background: #f8fafc;
+                    border-radius: 10px;
+                    padding: 16px;
+                    font-size: 0.9rem;
+                    line-height: 1.7;
+                  "
+                ></div>
+              </div>
+
+              <!-- Locked section (shown instead of prompt if no access) -->
+              <div
+                id="locked-section"
+                style="
+                  display: none;
+                  text-align: center;
+                  padding: 40px 20px;
+                  background: #f8fafc;
+                  border-radius: 12px;
+                  margin-bottom: 28px;
+                "
+              >
+                <i
+                  class="bi bi-lock-fill"
+                  style="
+                    font-size: 2.5rem;
+                    color: #94a3b8;
+                    display: block;
+                    margin-bottom: 12px;
+                  "
+                ></i>
+                <h3 style="margin-bottom: 8px">
+                  This prompt requires a subscription
+                </h3>
+                <p style="color: #64748b; margin-bottom: 20px">
+                  Subscribe to <strong id="locked-creator"></strong> to access
+                  this prompt.
+                </p>
+                <button
+                  id="locked-subscribe-btn"
+                  style="
+                    padding: 12px 28px;
+                    background: #6366f1;
+                    color: #fff;
+                    border: none;
+                    border-radius: 10px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    font-size: 1rem;
+                  "
+                >
+                  Subscribe <span id="locked-tier-name"></span>
+                </button>
+              </div>
+
+              <!-- Rating -->
+              <div class="rating-section" id="rating-section">
+                <div class="rating-stars" id="rating-display"></div>
               </div>
             </div>
           </div>
-
-          <!-- Unlock / Buy Section -->
-          <div class="unlock-section">
-            <button class="unlock-btn">Unlock Full Prompt • $19.99</button>
-          </div>
-
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
-  </div>
 
-  <script>
-    // Fetch sidebar and topbar
-    fetch('/sidebar.html')
-      .then(r => r.text())
-      .then(data => {
-        document.getElementById('sidebar-container').innerHTML = data;
-        // Remove active class from all sidebar links
-        document.querySelectorAll('#sidebar-container .sidebar a').forEach(link => {
-          link.classList.remove('active');
+    <script type="module">
+      fetch("/sidebar.html")
+        .then((r) => r.text())
+        .then((data) => {
+          document.getElementById("sidebar-container").innerHTML = data;
+          document
+            .querySelectorAll("#sidebar-container .sidebar a")
+            .forEach((l) => l.classList.remove("active"));
         });
-        // Optionally set active on a relevant link (e.g., Marketplace)
-        const marketplaceLink = document.querySelector('#sidebar-container a[href="marketplace.html"]');
-        if (marketplaceLink) marketplaceLink.classList.add('active');
-      });
+      fetch("/topbar.html")
+        .then((r) => r.text())
+        .then(
+          (data) =>
+            (document.getElementById("topbar-container").innerHTML = data),
+        );
 
-    fetch('/topbar.html')
-      .then(r => r.text())
-      .then(data => document.getElementById('topbar-container').innerHTML = data);
-  </script>
-</body>
+      const params = new URLSearchParams(location.search);
+      const id = params.get("id");
+
+      if (!id) {
+        showError("No prompt ID provided", "Add ?id=... to the URL.");
+      } else {
+        loadPrompt(id);
+      }
+
+      async function loadPrompt(id) {
+        try {
+          const res = await fetch(`/api/v1/prompts/${id}`);
+          if (res.status === 401) {
+            location.href = "/login";
+            return;
+          }
+          if (res.status === 404) {
+            showError(
+              "Prompt not found",
+              "This prompt does not exist or you do not have access.",
+            );
+            return;
+          }
+          if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+          const p = await res.json();
+          renderPrompt(p);
+        } catch (e) {
+          showError("Could not load prompt", e.message);
+        }
+      }
+
+      function renderPrompt(p) {
+        document.title = `${p.title} — OnlyPrompt`;
+
+        document.getElementById("creator-avatar").textContent = p.creatorName
+          .charAt(0)
+          .toUpperCase();
+        document.getElementById("creator-name").textContent = p.creatorName;
+        document.getElementById("prompt-date").textContent = new Date(
+          p.timeStamp,
+        ).toLocaleDateString("de-CH", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        document.getElementById("prompt-title").textContent = p.title;
+        document.getElementById("prompt-updated").textContent =
+          `Updated: ${new Date(p.timeStamp).toLocaleDateString()}`;
+        document.getElementById("prompt-description").textContent =
+          p.description;
+        document.getElementById("prompt-body").textContent = p.content;
+
+        // Tier badge
+        const badge = document.getElementById("tier-badge");
+        if (p.tierName) {
+          badge.innerHTML = `<span style="background:#f1f5f9;color:#475569;border-radius:20px;padding:4px 14px;font-size:0.8rem;font-weight:600;"><i class="bi bi-lock-fill"></i> ${p.tierName}</span>`;
+        } else {
+          badge.innerHTML = `<span style="background:#dcfce7;color:#166534;border-radius:20px;padding:4px 14px;font-size:0.8rem;font-weight:600;">Free</span>`;
+        }
+
+        // Rating
+        if (p.averageRating != null) {
+          const stars = Math.round(p.averageRating);
+          document.getElementById("rating-display").innerHTML =
+            `<span style="color:#f59e0b;font-size:1.1rem;">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span>
+           <span style="margin-left:8px;font-weight:600;">${p.averageRating.toFixed(1)}</span>
+           <span style="color:#94a3b8;font-size:0.85rem;margin-left:4px;">/ 5.0</span>`;
+          document.getElementById("prompt-rating-stat").innerHTML =
+            `<i class="bi bi-star-fill" style="color:#f59e0b;"></i> ${p.averageRating.toFixed(1)} rating`;
+        } else {
+          document.getElementById("rating-display").innerHTML =
+            '<span style="color:#94a3b8;font-size:0.9rem;">No ratings yet</span>';
+        }
+
+        // Content visibility
+        if (p.content) {
+          document.getElementById("prompt-content-section").style.display =
+            "block";
+          document.getElementById("locked-section").style.display = "none";
+        } else {
+          document.getElementById("prompt-content-section").style.display =
+            "none";
+          document.getElementById("locked-section").style.display = "block";
+          document.getElementById("locked-creator").textContent = p.creatorName;
+          document.getElementById("locked-tier-name").textContent = p.tierName
+            ? `— ${p.tierName}`
+            : "";
+        }
+
+        document.getElementById("detail-loading").style.display = "none";
+        document.getElementById("detail-body").style.display = "block";
+      }
+
+      function showError(title, msg) {
+        document.getElementById("detail-loading").style.display = "none";
+        document.getElementById("detail-error").style.display = "block";
+        document.getElementById("detail-error-title").textContent = title;
+        document.getElementById("detail-error-msg").textContent = msg;
+      }
+    </script>
+  </body>
 </html>

@@ -37,7 +37,8 @@ namespace OnlyPrompt.Backend.Utils
 				.MapCtorParamFrom(x => x.TierName, x => x.SubscriptionTier == null ? null : x.SubscriptionTier.Name)
 				.MapCtorParamFrom(x => x.CreatorName, x => x.Creator.Profile.DisplayName)
 				.MapCtorParamFrom(x => x.CreatorId, x => x.CreatorId)
-				.MapCtorParamFrom(x => x.AverageRating, x => x.Reviews.Average(r => (double?)r.Rating));
+				.MapCtorParamFrom(x => x.AverageRating, x => x.Reviews.Average(r => (double?)r.Rating))
+				.MapCtorParamFrom(x => x.CanAccess, x => false);
 
 			config.CreateMap<PromptModel, ApiMinimalPrompt>()
 				.MapCtorParamFrom(x => x.Id, x => x.Id)

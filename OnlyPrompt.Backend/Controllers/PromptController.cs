@@ -33,18 +33,64 @@ namespace OnlyPrompt.Backend.Controllers
 			);
 		}
 
+		[HttpGet]
+		public async Task<ApiMinimalPrompt[]> GetPromptsAsync(
+			[Range(0, int.MaxValue)][FromQuery] int offset = 0,
+			[Range(1, 100)][FromQuery] int limit = 20,
+			[FromQuery] FeedSortType sortBy = FeedSortType.Date,
+			[FromQuery] bool ascending = false,
+			[FromQuery] Identifier? category = null,
+			[FromQuery] string? search = null
+		)
+		{
+			var userId = User.GetUserId();
+			var query = _db.Prompts.AsQueryable();
+
+			if (category.HasValue)
+				query = query.Where(x => category.Value.Id.HasValue ? x.CategoryId == category.Value.Id.Value : x.Category.Slug == category.Value.Slug);
+
+			if (!string.IsNullOrWhiteSpace(search))
+				query = query.Where(x => x.Title.Contains(search) || x.Description.Contains(search));
+
+			query = sortBy switch
+			{
+				FeedSortType.Date => query.OrderBy(x => x.UpdatedAt, ascending),
+				FeedSortType.Rating => query.OrderBy(x => x.Reviews.Average(r => (double?)r.Rating) ?? 2.5, ascending),
+				_ => query
+			};
+
+			var prompts = await query
+				.Skip(offset)
+				.Take(limit)
+				.Select(x => new ApiMinimalPrompt(
+					x.Id,
+					x.Title,
+					x.UpdatedAt,
+					x.CreatorId,
+					x.Creator.Profile.DisplayName,
+					x.SubscriptionTier.Level,
+					x.SubscriptionTier.Name,
+					x.Reviews.Average(r => (double?)r.Rating),
+					x.SubscriptionTier == null || x.Creator.Subscribers.Any(s => s.SubscriberId == userId && x.SubscriptionTier.Level < s.SubscriptionTier.Level)
+				)).ToArrayAsync();
+
+			return prompts;
+		}
+
 		[HttpGet("{id}")]
 		public async Task<Results<Ok<ApiPrompt>, NotFound<string>>> GetPromptAsync(Identifier id)
 		{
 			var userId = User.GetUserId();
-			var prompt = await GetAccessiblePrompts(userId.Value)
+
+			var prompt = await _db.Prompts
 				.OfIdentifer(id)
 				.FirstOrDefaultAsync();
 
 			if (prompt is null)
-				return TypedResults.NotFound("Prompt not found or no permission");
+				return TypedResults.NotFound("Prompt not found");
 
-			var apiPrompt = _mapper.Map<ApiPrompt>(prompt);
+			var canAccess = await GetAccessiblePrompts(userId.Value).AnyAsync(p => p.Id == prompt.Id);
+			var apiPrompt = _mapper.Map<ApiPrompt>(prompt) with { Content = canAccess ? prompt.Prompt : null, CanAccess = canAccess };
 			return TypedResults.Ok(apiPrompt);
 		}
 

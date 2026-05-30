@@ -99,15 +99,17 @@
 .prompt-card {
   background: #fff;
   border-radius: 18px;
-  box-shadow: 0 2px 8px rgba(59,130,246,0.06);
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.06);
   overflow: hidden;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
   display: flex;
   flex-direction: column;
 }
 .prompt-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(59,130,246,0.12);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.12);
 }
 
 .prompt-img {
@@ -171,7 +173,8 @@
   gap: 12px;
   margin-top: 8px;
 }
-.buy-btn, .details-btn {
+.buy-btn,
+.details-btn {
   flex: 1;
   border: none;
   border-radius: 14px;
@@ -189,7 +192,8 @@
   background: #f1f5f9;
   color: #334155;
 }
-.buy-btn:hover, .details-btn:hover {
+.buy-btn:hover,
+.details-btn:hover {
   opacity: 0.85;
 }
 
@@ -222,4 +226,28 @@
   .prompt-actions {
     flex-direction: column;
   }
+}
+
+/* Payment method buttons */
+.pay-method-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+  text-align: left;
+}
+.pay-method-btn:hover {
+  border-color: #6366f1;
+  background: #f5f3ff;
 }
