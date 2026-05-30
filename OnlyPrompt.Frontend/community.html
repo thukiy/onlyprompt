@@ -1,5 +1,5 @@
-<!-- OnlyPrompt - Marketplace page: 
-      - Browse and filter AI prompts with buy/view details buttons and pricing -->
+<!-- OnlyPrompt - Community page:
+      - Discover creators, follow/unfollow, dynamic via API -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -17,145 +17,161 @@
 </head>
 <body>
   <div class="layout" style="display: flex; min-height: 100vh; background: var(--bg);">
-    
+
     <div id="sidebar-container"></div>
 
     <div style="flex:1; margin:40px auto; max-width:950px;">
-      
+
       <div id="topbar-container"></div>
 
       <main class="creators-main">
-        
-        <!-- Header / Titel -->
+
         <div class="creators-header">
           <h1>Discover Creators</h1>
           <p>Follow your favorite prompt artists and get inspired.</p>
         </div>
 
-        <!-- Filter Buttons -->
         <div class="filter-buttons">
-          <button class="filter-btn active">Popular</button>
-          <button class="filter-btn">Rising</button>
-          <button class="filter-btn">New</button>
-          <button class="filter-btn">Top Rated</button>
+          <button class="filter-btn active" data-sort="popular">Popular</button>
+          <button class="filter-btn" data-sort="prompts">Rising</button>
+          <button class="filter-btn" data-sort="new">New</button>
+          <button class="filter-btn" data-sort="rating">Top Rated</button>
         </div>
 
-        <!-- Creators Grid -->
-        <div class="creators-grid">
-          
-          <!-- Creator Card 1 -->
-          <div class="creator-card">
-            <img src="../images/content/creator1.png" alt="Sarah Jenkins" class="creator-avatar">
-            <div class="creator-info">
-              <h3 class="creator-name">Sarah Jenkins</h3>
-              <div class="creator-handle">@sarahj</div>
-              <p class="creator-bio">AI Explorer | Prompt Curator | Exploring creativity through generative AI.</p>
-              <div class="creator-stats">
-                <span><i class="bi bi-puzzle"></i> 42 prompts</span>
-                <span><i class="bi bi-star-fill"></i> 4.9</span>
-              </div>
-              <button class="follow-btn">Follow</button>
-            </div>
-          </div>
+        <div class="creators-grid" id="creators-grid"></div>
 
-          <!-- Creator Card 2 -->
-          <div class="creator-card">
-            <img src="../images/content/creator2.png" alt="Alex Chen" class="creator-avatar">
-            <div class="creator-info">
-              <h3 class="creator-name">Alex Chen</h3>
-              <div class="creator-handle">@alexchen</div>
-              <p class="creator-bio">Digital artist & prompt engineer. Creating surreal landscapes.</p>
-              <div class="creator-stats">
-                <span><i class="bi bi-puzzle"></i> 87 prompts</span>
-                <span><i class="bi bi-star-fill"></i> 4.8</span>
-              </div>
-              <button class="follow-btn">Follow</button>
-            </div>
-          </div>
+        <div id="creators-empty" style="display:none; text-align:center; padding:60px 20px; color:#64748b;">
+          <i class="bi bi-people" style="font-size:3rem; display:block; margin-bottom:16px;"></i>
+          <h3 style="margin-bottom:8px;">No creators found</h3>
+          <p>Check back later for new creators to follow.</p>
+        </div>
 
-          <!-- Creator Card 3 -->
-          <div class="creator-card">
-            <img src="../images/content/creator3.png" alt="Mia Wong" class="creator-avatar">
-            <div class="creator-info">
-              <h3 class="creator-name">Mia Wong</h3>
-              <div class="creator-handle">@miawong</div>
-              <p class="creator-bio">Midjourney master | UI/UX prompts | Design systems.</p>
-              <div class="creator-stats">
-                <span><i class="bi bi-puzzle"></i> 124 prompts</span>
-                <span><i class="bi bi-star-fill"></i> 5.0</span>
-              </div>
-              <button class="follow-btn">Follow</button>
-            </div>
-          </div>
-
-          <!-- Creator Card 4 -->
-          <div class="creator-card">
-            <img src="../images/content/creator4.png" alt="Tom Rivera" class="creator-avatar">
-            <div class="creator-info">
-              <h3 class="creator-name">Tom Rivera</h3>
-              <div class="creator-handle">@tomrivera</div>
-              <p class="creator-bio">3D artist | Character design | Sci-fi & fantasy prompts.</p>
-              <div class="creator-stats">
-                <span><i class="bi bi-puzzle"></i> 33 prompts</span>
-                <span><i class="bi bi-star-fill"></i> 4.7</span>
-              </div>
-              <button class="follow-btn">Follow</button>
-            </div>
-          </div>
-
-          <!-- Creator Card 5 -->
-          <div class="creator-card">
-            <img src="../images/content/creator5.png" alt="Emma Watson" class="creator-avatar">
-            <div class="creator-info">
-              <h3 class="creator-name">Emma Watson</h3>
-              <div class="creator-handle">@emmawatson</div>
-              <p class="creator-bio">Watercolor & pet portraits | Whimsical art prompts.</p>
-              <div class="creator-stats">
-                <span><i class="bi bi-puzzle"></i> 56 prompts</span>
-                <span><i class="bi bi-star-fill"></i> 4.9</span>
-              </div>
-              <button class="follow-btn">Follow</button>
-            </div>
-          </div>
-
-          <!-- Creator Card 6 -->
-          <div class="creator-card">
-            <img src="../images/content/creator6.png" alt="Liam O'Brien" class="creator-avatar">
-            <div class="creator-info">
-              <h3 class="creator-name">Liam O'Brien</h3>
-              <div class="creator-handle">@liamob</div>
-              <p class="creator-bio">Minimalist logo designer | Brand identity prompts.</p>
-              <div class="creator-stats">
-                <span><i class="bi bi-puzzle"></i> 28 prompts</span>
-                <span><i class="bi bi-star-fill"></i> 4.6</span>
-              </div>
-              <button class="follow-btn">Follow</button>
-            </div>
-          </div>
-
+        <div id="creators-error" style="display:none; text-align:center; padding:60px 20px; color:#ef4444;">
+          <i class="bi bi-exclamation-circle" style="font-size:3rem; display:block; margin-bottom:16px;"></i>
+          <h3 style="margin-bottom:8px;">Could not load creators</h3>
+          <p id="creators-error-msg"></p>
         </div>
 
       </main>
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    // ── Sidebar & Topbar ─────────────────────────────────────────────
     fetch('/sidebar.html')
       .then(r => r.text())
       .then(data => {
         document.getElementById('sidebar-container').innerHTML = data;
-        // Remove 'active' from all sidebar links
-        document.querySelectorAll('#sidebar-container .sidebar a').forEach(link => {
-          link.classList.remove('active');
-        });
-        // Set 'active' on the third link (Community)
+        document.querySelectorAll('#sidebar-container .sidebar a').forEach(l => l.classList.remove('active'));
         const thirdLink = document.querySelectorAll('#sidebar-container .sidebar li a')[2];
         if (thirdLink) thirdLink.classList.add('active');
       });
-
     fetch('/topbar.html')
       .then(r => r.text())
       .then(data => document.getElementById('topbar-container').innerHTML = data);
+
+    // ── Helpers ──────────────────────────────────────────────────────
+    function creatorImg(id) {
+      return `/images/content/creator${(parseInt(id.slice(-1), 16) % 6) + 1}.png`;
+    }
+
+    function renderStars(rating) {
+      if (!rating) return '';
+      const stars = Math.round(rating);
+      return `<span style="color:#f59e0b">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span> <span style="color:#64748b;font-size:0.8rem">${rating.toFixed(1)}</span>`;
+    }
+
+    function renderCard(c) {
+      return `
+      <div class="creator-card">
+        <img class="creator-avatar"
+             src="${creatorImg(c.userId)}"
+             alt="${c.displayName}"
+             style="cursor:pointer"
+             onclick="location.href='/profile?id=${c.userId}'">
+        <div class="creator-info">
+          <h3 class="creator-name"
+              style="cursor:pointer"
+              onclick="location.href='/profile?id=${c.userId}'">${c.displayName}</h3>
+          <div class="creator-handle">@${c.slug}</div>
+          <p class="creator-bio">${c.bio ?? 'No bio yet.'}</p>
+          <div class="creator-stats">
+            <span><i class="bi bi-puzzle"></i> ${c.promptCount} prompts</span>
+            <span><i class="bi bi-people"></i> ${c.subscribers}</span>
+            ${c.averageRating > 0 ? `<span>${renderStars(c.averageRating)}</span>` : ''}
+          </div>
+          <button class="follow-btn ${c.isFollowing ? 'following' : ''}"
+                  data-userid="${c.userId}"
+                  data-following="${c.isFollowing}">
+            ${c.isFollowing ? 'Following' : 'Follow'}
+          </button>
+        </div>
+      </div>`;
+    }
+
+    // ── Follow / Unfollow ────────────────────────────────────────────
+    async function toggleFollow(btn) {
+      const userId = btn.dataset.userid;
+      const isFollowing = btn.dataset.following === 'true';
+      btn.disabled = true;
+
+      const res = await fetch(`/api/v1/subscriptions/${userId}`, {
+        method: isFollowing ? 'DELETE' : 'PUT',
+        credentials: 'same-origin'
+      });
+
+      if (res.status === 401) { location.href = '/login'; return; }
+
+      if (res.ok) {
+        const nowFollowing = !isFollowing;
+        btn.dataset.following = nowFollowing;
+        btn.textContent = nowFollowing ? 'Following' : 'Follow';
+        btn.classList.toggle('following', nowFollowing);
+      }
+
+      btn.disabled = false;
+    }
+
+    // ── Load Creators ────────────────────────────────────────────────
+    const grid     = document.getElementById('creators-grid');
+    const emptyEl  = document.getElementById('creators-empty');
+    const errorEl  = document.getElementById('creators-error');
+    const errorMsg = document.getElementById('creators-error-msg');
+
+    async function loadCreators(sort = 'popular') {
+      grid.innerHTML = '';
+      emptyEl.style.display = 'none';
+      errorEl.style.display  = 'none';
+
+      try {
+        const res = await fetch(`/api/v1/profiles?sort=${sort}&limit=50`);
+        if (res.status === 401) { location.href = '/login'; return; }
+        if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+        const creators = await res.json();
+        if (creators.length === 0) { emptyEl.style.display = 'block'; return; }
+
+        grid.innerHTML = creators.map(renderCard).join('');
+
+        grid.querySelectorAll('.follow-btn').forEach(btn => {
+          btn.addEventListener('click', () => toggleFollow(btn));
+        });
+      } catch (e) {
+        errorEl.style.display  = 'block';
+        errorMsg.textContent = e.message;
+      }
+    }
+
+    // ── Filter buttons ───────────────────────────────────────────────
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        loadCreators(btn.dataset.sort);
+      });
+    });
+
+    loadCreators();
   </script>
 </body>
 </html>

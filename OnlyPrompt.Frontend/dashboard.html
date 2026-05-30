@@ -147,20 +147,28 @@
       </span>`;
       }
 
+      function feedImg(id) {
+        return `/images/content/feed${(parseInt(id.slice(-1), 16) % 4) + 1}.png`;
+      }
+      function creatorImg(id) {
+        return `/images/content/creator${(parseInt(id.slice(-1), 16) % 6) + 1}.png`;
+      }
+
       function renderCard(prompt) {
         const locked = !prompt.canAccess;
         return `
         <div class="post-card${locked ? " post-locked" : ""}" onclick="location.href='/post-detail?id=${prompt.id}'">
           <div class="post-header">
-            <div class="post-avatar post-avatar-initials">${prompt.creatorName.charAt(0).toUpperCase()}</div>
+            <img class="post-avatar" src="${creatorImg(prompt.creatorId)}" alt="${prompt.creatorName}">
             <div class="post-author">
               <span class="post-name">${prompt.creatorName}</span>
             </div>
             <span class="post-date">${timeAgo(prompt.timeStamp)}</span>
           </div>
           <div class="post-content">
-            <h3 class="post-title">${prompt.title}</h3>
-            ${locked ? `<p class="post-locked-msg"><i class="bi bi-lock-fill"></i> ${prompt.tierName ?? "Paid"} tier required</p>` : ""}
+            <img class="post-image${locked ? ' post-image-locked' : ''}" src="${feedImg(prompt.id)}" alt="${prompt.title}">
+            <h3 class="post-title" style="margin-top:10px">${prompt.title}</h3>
+            ${locked ? `<p class="post-locked-msg"><i class="bi bi-lock-fill"></i> ${prompt.tierName ?? 'Paid'} tier required</p>` : ''}
             ${renderStars(prompt.averageRating)}
           </div>
           <div class="post-actions">

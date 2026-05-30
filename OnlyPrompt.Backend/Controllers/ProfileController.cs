@@ -9,6 +9,7 @@ using OnlyPrompt.Backend.ApiModels.UserProfile;
 using OnlyPrompt.Backend.Database;
 using OnlyPrompt.Backend.Database.Models;
 using OnlyPrompt.Backend.Utils;
+using System.ComponentModel.DataAnnotations;
 
 namespace OnlyPrompt.Backend.Controllers
 {
@@ -39,6 +40,38 @@ namespace OnlyPrompt.Backend.Controllers
 				return TypedResults.NotFound("Profile not found or is private.");
 
 			return TypedResults.Ok(profile);
+		}
+
+		[HttpGet]
+		public async Task<ApiCreatorCard[]> GetCreatorsAsync(
+			[Range(0, int.MaxValue)] int offset = 0,
+			[Range(1, 100)] int limit = 20,
+			[FromQuery] string sort = "popular"
+		)
+		{
+			var userId = User.GetUserId();
+			var query = _db.UserProfiles.Where(up => up.IsPublic && up.Id != userId);
+
+			var projected = query.Select(up => new ApiCreatorCard(
+				up.Id,
+				up.DisplayName,
+				up.Slug,
+				up.Bio,
+				_db.Reviews.Where(r => r.Prompt.CreatorId == up.Id).Average(r => (double?)r.Rating) ?? 0.0,
+				_db.Subscriptions.Count(s => s.SubscribedToId == up.Id),
+				_db.Prompts.Count(p => p.CreatorId == up.Id),
+				_db.Subscriptions.Any(s => s.SubscribedToId == up.Id && s.SubscriberId == userId)
+			));
+
+			var allCreators = await projected.ToArrayAsync();
+
+			return (sort switch
+			{
+				"rating"  => allCreators.OrderByDescending(c => c.AverageRating),
+				"new"     => allCreators.OrderByDescending(c => c.UserId),
+				"prompts" => allCreators.OrderByDescending(c => c.PromptCount),
+				_         => allCreators.OrderByDescending(c => c.Subscribers),
+			}).Skip(offset).Take(limit).ToArray();
 		}
 
 		[HttpPut]

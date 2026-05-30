@@ -219,6 +219,10 @@
 .post-locked {
   opacity: 0.75;
 }
+.post-image-locked {
+  filter: blur(6px);
+  pointer-events: none;
+}
 .post-locked-msg {
   color: #94a3b8;
   font-size: 0.85rem;
