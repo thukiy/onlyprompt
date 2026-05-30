@@ -153,8 +153,8 @@
       }
       function renderCard(prompt) {
         const locked = !prompt.canAccess;
-        const liked = localStorage.getItem(`prompt-liked-${prompt.id}`) === "true";
-        const saved = localStorage.getItem(`prompt-saved-${prompt.id}`) === "true";
+        const liked = prompt.isLiked;
+        const saved = prompt.isSaved;
         return `
         <div class="post-card${locked ? " post-locked" : ""}" onclick="location.href='/post-detail?id=${prompt.id}'">
           <div class="post-header">
@@ -172,19 +172,57 @@
             ${renderStars(prompt.averageRating)}
           </div>
           <div class="post-actions">
-            <button class="action-btn like-btn ${liked ? 'active' : ''}" onclick="toggleFeedState(event, 'liked', '${prompt.id}')"><i class="bi ${liked ? 'bi-heart-fill' : 'bi-heart'}"></i> <span>${liked ? 'Liked' : 'Like'}</span></button>
+            <button class="action-btn like-btn ${liked ? 'active' : ''}" onclick="toggleLike(event, '${prompt.id}', ${liked})"><i class="bi ${liked ? 'bi-heart-fill' : 'bi-heart'}"></i> <span>Like (${prompt.likeCount || 0})</span></button>
             <button class="action-btn comment-btn" onclick="event.stopPropagation(); location.href='/post-detail?id=${prompt.id}#rating-section'"><i class="bi bi-chat"></i> <span>Review</span></button>
             <button class="action-btn share-btn" onclick="sharePrompt(event, '${prompt.id}')"><i class="bi bi-share"></i> <span>Share</span></button>
-            <button class="action-btn save-btn ${saved ? 'active' : ''}" onclick="toggleFeedState(event, 'saved', '${prompt.id}')"><i class="bi ${saved ? 'bi-bookmark-fill' : 'bi-bookmark'}"></i> <span>${saved ? 'Saved' : 'Save'}</span></button>
+            <button class="action-btn save-btn ${saved ? 'active' : ''}" onclick="toggleSave(event, '${prompt.id}', ${saved})"><i class="bi ${saved ? 'bi-bookmark-fill' : 'bi-bookmark'}"></i> <span>Save (${prompt.saveCount || 0})</span></button>
           </div>
         </div>`;
       }
+
+      window.toggleLike = async function(event, id, isLiked) {
+        event.stopPropagation();
+        const response = await fetch(`/api/v1/prompts/${id}/likes`, {
+          method: isLiked ? "DELETE" : "PUT",
+          credentials: "same-origin"
+        });
+
+        if (response.status === 401) {
+          location.href = "/login";
+          return;
+        }
+
+        if (!response.ok) return;
+        loadFeed(
+          document.querySelector(".filter-btn.active")?.dataset.sort || "date",
+          document.querySelector(".filter-btn.active")?.dataset.ascending === "true"
+        );
+      };
 
       window.toggleFeedState = function(event, type, id) {
         event.stopPropagation();
         const key = `prompt-${type}-${id}`;
         const next = localStorage.getItem(key) !== "true";
         localStorage.setItem(key, next);
+        loadFeed(
+          document.querySelector(".filter-btn.active")?.dataset.sort || "date",
+          document.querySelector(".filter-btn.active")?.dataset.ascending === "true"
+        );
+      };
+
+      window.toggleSave = async function(event, id, isSaved) {
+        event.stopPropagation();
+        const response = await fetch(`/api/v1/prompts/${id}/saves`, {
+          method: isSaved ? "DELETE" : "PUT",
+          credentials: "same-origin"
+        });
+
+        if (response.status === 401) {
+          location.href = "/login";
+          return;
+        }
+
+        if (!response.ok) return;
         loadFeed(
           document.querySelector(".filter-btn.active")?.dataset.sort || "date",
           document.querySelector(".filter-btn.active")?.dataset.ascending === "true"

@@ -19,8 +19,7 @@ namespace OnlyPrompt.Backend.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "ExampleOutput",
                 table: "Prompts",
-                type: "character varying(4000)",
-                maxLength: 4000,
+                type: "text",
                 nullable: true);
 
             migrationBuilder.AddColumn<decimal>(

@@ -118,6 +118,22 @@
                   </div>
                   <div style="margin-left: auto">
                     <span id="tier-badge"></span>
+                    <button
+                      id="edit-prompt-btn"
+                      style="
+                        display: none;
+                        margin-left: 10px;
+                        padding: 6px 14px;
+                        border: none;
+                        border-radius: 10px;
+                        background: #f1f5f9;
+                        color: #334155;
+                        font-weight: 700;
+                        cursor: pointer;
+                      "
+                    >
+                      Edit
+                    </button>
                   </div>
                 </div>
                 <h1 class="post-title" id="prompt-title"></h1>
@@ -292,7 +308,11 @@
         document.getElementById("prompt-description").textContent =
           p.description;
         document.getElementById("prompt-body").textContent = p.content;
+        document.getElementById("prompt-rating-stat").innerHTML =
+          `<i class="bi ${p.isLiked ? 'bi-heart-fill' : 'bi-heart'}" style="color:#ef4444;"></i> ${p.likeCount || 0} likes
+           <span style="margin-left:12px;"><i class="bi ${p.isSaved ? 'bi-bookmark-fill' : 'bi-bookmark'}" style="color:#f59e0b;"></i> ${p.saveCount || 0} saves</span>`;
         renderExamples(p);
+        renderOwnerActions(p);
 
         // Tier badge
         const badge = document.getElementById("tier-badge");
@@ -312,7 +332,9 @@
            <span style="margin-left:8px;font-weight:600;">${p.averageRating.toFixed(1)}</span>
            <span style="color:#94a3b8;font-size:0.85rem;margin-left:4px;">/ 5.0</span>`;
           document.getElementById("prompt-rating-stat").innerHTML =
-            `<i class="bi bi-star-fill" style="color:#f59e0b;"></i> ${p.averageRating.toFixed(1)} rating`;
+            `<i class="bi ${p.isLiked ? 'bi-heart-fill' : 'bi-heart'}" style="color:#ef4444;"></i> ${p.likeCount || 0} likes
+             <span style="margin-left:12px;"><i class="bi ${p.isSaved ? 'bi-bookmark-fill' : 'bi-bookmark'}" style="color:#f59e0b;"></i> ${p.saveCount || 0} saves</span>
+             <span style="margin-left:12px;"><i class="bi bi-star-fill" style="color:#f59e0b;"></i> ${p.averageRating.toFixed(1)} rating</span>`;
         } else {
           document.getElementById("rating-display").innerHTML =
             '<span style="color:#94a3b8;font-size:0.9rem;">No ratings yet</span>';
@@ -335,6 +357,26 @@
 
         document.getElementById("detail-loading").style.display = "none";
         document.getElementById("detail-body").style.display = "block";
+      }
+
+      async function renderOwnerActions(p) {
+        try {
+          const response = await fetch("/api/v1/auth/me", {
+            credentials: "same-origin",
+          });
+          if (!response.ok) return;
+
+          const user = await response.json();
+          if (user.id !== p.creatorId) return;
+
+          const editBtn = document.getElementById("edit-prompt-btn");
+          editBtn.style.display = "inline-block";
+          editBtn.onclick = () => {
+            location.href = `/create?id=${p.id}`;
+          };
+        } catch {
+          // Keep edit hidden if the current user cannot be loaded.
+        }
       }
 
       function renderExamples(p) {

@@ -55,38 +55,14 @@
 
         </section>
 
-        <nav style="display:flex;gap:24px;border-bottom:2px solid #e5e7eb;margin:32px 0 18px 0;">
-          <a href="#" style="padding:10px 0;color:#3b82f6;font-weight:600;border-bottom:2px solid #3b82f6;">My Prompts (2)</a>
-          <a href="#" style="padding:10px 0;color:#64748b;">Favorites (15)</a>
-          <a href="#" style="padding:10px 0;color:#64748b;">Saved (7)</a>
+        <nav class="profile-tabs" style="display:flex;gap:24px;border-bottom:2px solid #e5e7eb;margin:32px 0 18px 0;flex-wrap:wrap;">
+          <button type="button" class="profile-tab active" data-tab="mine" id="myPromptsTab">My Prompts</button>
+          <button type="button" class="profile-tab" data-tab="favorites" id="favoritesTab">Favorites</button>
+          <button type="button" class="profile-tab" data-tab="saved" id="savedTab">Saved</button>
         </nav>
 
-        <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;">
-          
-          <div style="background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(59,130,246,0.06);padding:18px;display:flex;gap:16px;">
-            <img src="../images/content/post1.png" style="width:60px;height:60px;border-radius:12px;">
-            <div>
-              <div style="font-weight:700;">Galactic Catventure</div>
-              <div style="color:#64748b;margin-bottom:6px;">A cosmic journey of a curious cat exploring the stars.</div>
-              <div style="display:flex;gap:16px;color:#64748b;">
-                <span><i class="bi bi-heart"></i> 128</span>
-                <span><i class="bi bi-chat"></i> 15</span>
-              </div>
-            </div>
-          </div>
-
-          <div style="background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(59,130,246,0.06);padding:18px;display:flex;gap:16px;">
-            <img src="../images/content/post2.png" style="width:60px;height:60px;border-radius:12px;">
-            <div>
-              <div style="font-weight:700;">Minimalist Cat Logo</div>
-              <div style="color:#64748b;margin-bottom:6px;">Sleek logo design for feline fans.</div>
-              <div style="display:flex;gap:16px;color:#64748b;">
-                <span><i class="bi bi-heart"></i> 54</span>
-                <span><i class="bi bi-chat"></i> 6</span>
-              </div>
-            </div>
-          </div>
-
+        <section id="profile-prompts-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;">
+          <div style="grid-column:1/-1;color:#64748b;text-align:center;padding:28px;">Loading prompts...</div>
         </section>
 
       </main>
@@ -118,6 +94,13 @@
     const profileSpecialities = document.getElementById('profileSpecialities');
     const profileRating = document.getElementById('profileRating');
     const profileSubscribers = document.getElementById('profileSubscribers');
+    const profilePromptsGrid = document.getElementById('profile-prompts-grid');
+    const myPromptsTab = document.getElementById('myPromptsTab');
+    const favoritesTab = document.getElementById('favoritesTab');
+    const savedTab = document.getElementById('savedTab');
+    let ownPrompts = [];
+    let allPrompts = [];
+    let activeProfileTab = 'mine';
 
     async function loadOwnProfile() {
       try {
@@ -138,7 +121,106 @@
       }
     }
 
+    function isPromptMarked(type, id) {
+      if (type === 'liked') {
+        const prompt = allPrompts.find((item) => item.id === id);
+        return prompt?.isLiked === true;
+      }
+
+      if (type === 'saved') {
+        const prompt = allPrompts.find((item) => item.id === id);
+        return prompt?.isSaved === true;
+      }
+
+      return false;
+    }
+
+    function renderProfilePrompt(prompt, options = {}) {
+      const image = prompt.exampleImageUrl || '../images/content/post1.png';
+      const showEdit = options.showEdit === true;
+      const rating = prompt.averageRating == null ? 'No ratings' : prompt.averageRating.toFixed(1);
+      return `
+        <div onclick="location.href='/post-detail?id=${prompt.id}'" style="background:#fff;border-radius:18px;box-shadow:0 2px 8px rgba(59,130,246,0.06);padding:18px;display:flex;gap:16px;cursor:pointer;">
+          <img src="${image}" alt="${prompt.title}" style="width:72px;height:72px;border-radius:12px;object-fit:cover;">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;">${prompt.title}</div>
+            <div style="color:#64748b;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${prompt.description || 'No description yet.'}</div>
+            <div style="display:flex;gap:16px;color:#64748b;align-items:center;flex-wrap:wrap;">
+              <span><i class="bi bi-star"></i> ${rating}</span>
+              ${prompt.creatorName ? `<span>@${prompt.creatorName}</span>` : ''}
+              ${showEdit ? `<button onclick="event.stopPropagation(); location.href='/create?id=${prompt.id}'" style="border:none;background:#f1f5f9;color:#334155;border-radius:10px;padding:6px 10px;font-weight:700;cursor:pointer;">Edit</button>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderPromptList(prompts, emptyText, options = {}) {
+      if (!prompts.length) {
+        profilePromptsGrid.innerHTML = `<div style="grid-column:1/-1;color:#64748b;text-align:center;padding:28px;">${emptyText}</div>`;
+        return;
+      }
+
+      profilePromptsGrid.innerHTML = prompts.map((prompt) => renderProfilePrompt(prompt, options)).join('');
+    }
+
+    function updateTabs() {
+      document.querySelectorAll('.profile-tab').forEach((tab) => {
+        tab.classList.toggle('active', tab.dataset.tab === activeProfileTab);
+      });
+
+      const liked = allPrompts.filter((prompt) => isPromptMarked('liked', prompt.id));
+      const saved = allPrompts.filter((prompt) => isPromptMarked('saved', prompt.id));
+
+      myPromptsTab.textContent = `My Prompts (${ownPrompts.length})`;
+      favoritesTab.textContent = `Favorites (${liked.length})`;
+      savedTab.textContent = `Saved (${saved.length})`;
+
+      if (activeProfileTab === 'favorites') {
+        renderPromptList(liked, 'No liked prompts yet.');
+      } else if (activeProfileTab === 'saved') {
+        renderPromptList(saved, 'No saved prompts yet.');
+      } else {
+        renderPromptList(ownPrompts, 'No prompts yet.', { showEdit: true });
+      }
+    }
+
+    async function loadOwnPrompts() {
+      try {
+        const response = await fetch('/api/v1/prompts/mine');
+        if (response.status === 401) {
+          location.href = '/login';
+          return;
+        }
+        if (!response.ok) throw new Error('Prompts could not be loaded.');
+
+        ownPrompts = await response.json();
+        updateTabs();
+      } catch (error) {
+        profilePromptsGrid.innerHTML = `<div style="grid-column:1/-1;color:#ef4444;text-align:center;padding:28px;">${error.message}</div>`;
+      }
+    }
+
+    async function loadAllPromptReferences() {
+      try {
+        const response = await fetch('/api/v1/prompts?limit=100');
+        if (!response.ok) return;
+        allPrompts = await response.json();
+        updateTabs();
+      } catch {
+        // Favorites and saved stay empty if prompts cannot be loaded.
+      }
+    }
+
+    document.querySelectorAll('.profile-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeProfileTab = tab.dataset.tab;
+        updateTabs();
+      });
+    });
+
     loadOwnProfile();
+    loadOwnPrompts();
+    loadAllPromptReferences();
   </script>
 </body>
 </html>

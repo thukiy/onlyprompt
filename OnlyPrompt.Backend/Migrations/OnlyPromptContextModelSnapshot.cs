@@ -83,16 +83,14 @@ namespace OnlyPrompt.Backend.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ExampleOutput")
-                        .HasMaxLength(4000)
-                        .HasColumnType("character varying(4000)");
+                        .HasColumnType("text");
 
                     b.Property<decimal?>("Price")
                         .HasColumnType("numeric");
 
                     b.Property<string>("Prompt")
                         .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("character varying(4000)");
+                        .HasColumnType("text");
 
                     b.Property<string>("Slug")
                         .IsRequired()
