@@ -387,11 +387,15 @@
         return `${Math.floor(h / 24)}d ago`;
       }
 
-      function renderStars(rating) {
+      function renderStars(rating, reviewCount = 0, promptId = null, locked = false) {
+        const target = promptId && !locked
+          ? ` onclick="location.href='/post-detail?id=${promptId}#rating-section'" title="View reviews" style="cursor:pointer;"`
+          : "";
         if (rating == null)
-          return '<span style="color:#94a3b8;font-size:0.8rem;">No reviews yet</span>';
+          return `<span${target} style="color:#94a3b8;font-size:0.8rem;${promptId && !locked ? 'cursor:pointer;' : ''}">No reviews yet</span>`;
         const stars = Math.round(rating);
-        return `<span class="prompt-rating"><span style="color:#f59e0b">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span> ${rating.toFixed(1)}</span>`;
+        const label = reviewCount === 1 ? "review" : "reviews";
+        return `<span class="prompt-rating"${target}><span style="color:#f59e0b">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span> ${rating.toFixed(1)} (${reviewCount} ${label})</span>`;
       }
 
       function promptPrice(prompt) {
@@ -451,7 +455,7 @@
             </div>
             <h3 class="prompt-title">${p.title}</h3>
             <p class="prompt-description">${p.description || 'No description yet.'}</p>
-            <div style="margin-bottom:12px;">${renderStars(p.averageRating)}</div>
+            <div style="margin-bottom:12px;">${renderStars(p.averageRating, p.reviewCount || 0, p.id, locked)}</div>
             <div class="prompt-price">${promptPrice(p)}</div>
             <div class="prompt-actions">
               ${

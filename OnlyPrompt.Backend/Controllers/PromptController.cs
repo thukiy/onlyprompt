@@ -57,8 +57,8 @@ namespace OnlyPrompt.Backend.Controllers
 			{
 				FeedSortType.Date => query.OrderBy(x => x.UpdatedAt, ascending),
 				FeedSortType.Rating => ascending
-					? query.OrderBy(x => x.Likes.Count).ThenBy(x => x.Reviews.Average(r => (double?)r.Rating) ?? 0)
-					: query.OrderByDescending(x => x.Likes.Count).ThenByDescending(x => x.Reviews.Average(r => (double?)r.Rating) ?? 0),
+					? query.OrderBy(x => x.Reviews.Average(r => (double?)r.Rating) ?? 0).ThenBy(x => x.Reviews.Count)
+					: query.OrderByDescending(x => x.Reviews.Average(r => (double?)r.Rating) ?? 0).ThenByDescending(x => x.Reviews.Count),
 				_ => query
 			};
 
@@ -82,6 +82,7 @@ namespace OnlyPrompt.Backend.Controllers
 					x.SubscriptionTier == null ? (int?)null : x.SubscriptionTier.Level,
 					x.SubscriptionTier == null ? null : x.SubscriptionTier.Name,
 					x.Reviews.Average(r => (double?)r.Rating),
+					x.Reviews.Count,
 					x.CreatorId == userId || ((x.Price == null || x.Price <= 0) && (x.SubscriptionTier == null || x.Creator.Subscribers.Any(s => s.SubscriberId == userId && x.SubscriptionTier.Level < s.SubscriptionTier.Level)))
 				)).ToArrayAsync();
 
@@ -112,6 +113,7 @@ namespace OnlyPrompt.Backend.Controllers
 					x.SubscriptionTier == null ? (int?)null : x.SubscriptionTier.Level,
 					x.SubscriptionTier == null ? null : x.SubscriptionTier.Name,
 					x.Reviews.Average(r => (double?)r.Rating),
+					x.Reviews.Count,
 					true
 				)).ToArrayAsync();
 
@@ -331,7 +333,10 @@ namespace OnlyPrompt.Backend.Controllers
 		{
 			var userId = User.GetUserId();
 			var accessiblePrompts = GetAccessiblePrompts(userId!.Value);
-			var reviews = await accessiblePrompts.Select(x => x.Reviews)
+			var reviews = await accessiblePrompts
+				.OfIdentifer(id)
+				.SelectMany(x => x.Reviews)
+				.OrderByDescending(x => x.UpdatedAt)
 				.Skip(offset)
 				.Take(limit)
 				.ProjectTo<ApiReview>(_mapper.ConfigurationProvider)
