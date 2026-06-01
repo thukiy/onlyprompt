@@ -25,11 +25,16 @@ namespace OnlyPrompt.Backend.Database.Models
 		[MaxLength(200)]
 		public required string Title { get; set; }	
 
-		[MaxLength(4000)]
 		public required string Prompt { get; set; }
 
 		[MaxLength(1000)]
 		public required string Description { get; set; }
+
+		public string? ExampleOutput { get; set; }
+
+		public string? ExampleImageUrl { get; set; }
+
+		public decimal? Price { get; set; }
 
 		[MaxLength(ModelConstants.MaxSlugLength)]
 		[Column(TypeName = "citext")]
@@ -41,5 +46,7 @@ namespace OnlyPrompt.Backend.Database.Models
 		[DeleteBehavior(DeleteBehavior.SetNull)]
 		public virtual SubscriptionTierModel? SubscriptionTier { get; set; }
 		public virtual IList<ReviewModel> Reviews { get; set; } = new List<ReviewModel>();
+		public virtual IList<PromptLikeModel> Likes { get; set; } = new List<PromptLikeModel>();
+		public virtual IList<PromptSaveModel> Saves { get; set; } = new List<PromptSaveModel>();
 	}
 }

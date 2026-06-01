@@ -1,114 +1,580 @@
-<!-- OnlyPrompt - Settings page: 
-        - User preferences with tabs for profile, security, and notifications -->
+<!-- OnlyPrompt - Post Detail: dynamic prompt loaded via API -->
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OnlyPrompt - Post Detail</title>
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/base.css">
-  <link rel="stylesheet" href="../css/sidebar.css">
-  <link rel="stylesheet" href="../css/login.css">
-  <link rel="stylesheet" href="../css/topbar.css">
-  <link rel="stylesheet" href="../css/post-detail.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-</head>
-<body>
-  <div class="layout" style="display: flex; min-height: 100vh; background: var(--bg);">
-    
-    <div id="sidebar-container"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OnlyPrompt - Post Detail</title>
+    <link rel="stylesheet" href="../css/variables.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/sidebar.css" />
+    <link rel="stylesheet" href="../css/login.css" />
+    <link rel="stylesheet" href="../css/topbar.css" />
+    <link rel="stylesheet" href="../css/post-detail.css" />
+    <script src="../js/profile-shared.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+  </head>
+  <body>
+    <div
+      class="layout"
+      style="display: flex; min-height: 100vh; background: var(--bg)"
+    >
+      <div id="sidebar-container"></div>
 
-    <div style="flex:1; display: flex; flex-direction: column;">
-      
-      <div id="topbar-container"></div>
+      <div style="flex: 1; display: flex; flex-direction: column">
+        <div id="topbar-container"></div>
 
-      <main class="post-detail-main">
-        <div class="post-detail-container">
-          <!-- Header -->
-          <div class="post-header">
-            <h1 class="post-title">Marketing Guru: Campaign Strategist</h1>
-            <div class="post-meta">
-              <span class="category">Marketing</span>
-              <span class="category">Business</span>
-              <span class="category">Copywriting</span>
-              <span class="updated">Updated: Oct 26, 2023</span>
+        <main class="post-detail-main">
+          <div class="post-detail-container" id="detail-content">
+            <!-- Loading -->
+            <div
+              id="detail-loading"
+              style="text-align: center; padding: 60px 20px; color: #64748b"
+            >
+              <i
+                class="bi bi-hourglass-split"
+                style="font-size: 2.5rem; display: block; margin-bottom: 12px"
+              ></i>
+              <p>Loading prompt...</p>
             </div>
-            <div class="post-stats">
-              <span><i class="bi bi-bookmark-star"></i> 2,109 Saves</span>
-              <span><i class="bi bi-eye"></i> 14.5k Views</span>
-            </div>
-          </div>
 
-          <!-- Prompt Content Section -->
-          <div class="prompt-section">
-            <h2>PROMPT</h2>
-            <div class="prompt-content">
-              <p>You are an expert marketing strategist and copywriter. I will provide a product name, target audience, and key benefits. Your goal is to create a comprehensive marketing campaign plan, including:</p>
-              <ul>
-                <li>Campaign objectives</li>
-                <li>Target Audience: [User Input]</li>
-                <li>Expected Output: A detailed marketing plan with channel strategy, messaging, and sample copy</li>
-                <li>Budget considerations and KPIs</li>
-              </ul>
+            <!-- Error -->
+            <div
+              id="detail-error"
+              style="
+                display: none;
+                text-align: center;
+                padding: 60px 20px;
+                color: #ef4444;
+              "
+            >
+              <i
+                class="bi bi-exclamation-circle"
+                style="font-size: 2.5rem; display: block; margin-bottom: 12px"
+              ></i>
+              <h3 id="detail-error-title">Prompt not found</h3>
+              <p
+                id="detail-error-msg"
+                style="color: #64748b; margin-top: 8px"
+              ></p>
+              <button
+                onclick="history.back()"
+                style="
+                  margin-top: 20px;
+                  padding: 10px 24px;
+                  background: #6366f1;
+                  color: #fff;
+                  border: none;
+                  border-radius: 10px;
+                  font-weight: 600;
+                  cursor: pointer;
+                "
+              >
+                Go Back
+              </button>
             </div>
-          </div>
 
-          <!-- Rating & Like -->
-          <div class="rating-section">
-            <div class="rating-stars">
-              <span><i class="bi bi-star-fill"></i> 4.9</span>
-              <span><i class="bi bi-star-fill"></i> 4.8 (241 Ratings)</span>
-            </div>
-            <button class="like-btn"><i class="bi bi-heart"></i> Like (212)</button>
-          </div>
-
-          <!-- Example Output Section -->
-          <div class="example-section">
-            <h2>EXAMPLE OUTPUT</h2>
-            <div class="example-content">
-              <h3>Generated Strategy 16px</h3>
-              <div class="example-output-text">
-                <p><strong>Output: EcoWare Campaign</strong></p>
-                <p><strong>Campaign Overview</strong><br>Target Persona: Sarah Jenkins, 28, Eco-conscious</p>
-                <p><strong>Key Messaging</strong><br>Channel Strategy<br>Sample Copy<br>Social<br>Email</p>
+            <!-- Content (hidden until loaded) -->
+            <div id="detail-body" style="display: none">
+              <!-- Header -->
+              <div class="post-header">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    margin-bottom: 16px;
+                  "
+                >
+                  <div
+                    id="creator-avatar"
+                    style="
+                      width: 42px;
+                      height: 42px;
+                      border-radius: 50%;
+                      background: #6366f1;
+                      color: #fff;
+                      font-weight: 700;
+                      font-size: 1.1rem;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      flex-shrink: 0;
+                    "
+                  ></div>
+                  <div>
+                    <span
+                      id="creator-name"
+                      style="font-weight: 600; font-size: 0.95rem"
+                    ></span>
+                    <span
+                      id="prompt-date"
+                      style="display: block; font-size: 0.8rem; color: #94a3b8"
+                    ></span>
+                  </div>
+                  <div style="margin-left: auto">
+                    <span id="tier-badge"></span>
+                    <button
+                      id="edit-prompt-btn"
+                      style="
+                        display: none;
+                        margin-left: 10px;
+                        padding: 6px 14px;
+                        border: none;
+                        border-radius: 10px;
+                        background: #f1f5f9;
+                        color: #334155;
+                        font-weight: 700;
+                        cursor: pointer;
+                      "
+                    >
+                      Edit
+                    </button>
+                  </div>
+                </div>
+                <h1 class="post-title" id="prompt-title"></h1>
+                <div class="post-meta">
+                  <span class="category" id="prompt-category"></span>
+                  <span class="updated" id="prompt-updated"></span>
+                </div>
+                <div class="post-stats">
+                  <span id="prompt-rating-stat"></span>
+                </div>
               </div>
-              <!-- Optional example image (if uploaded in create) -->
-              <div class="example-image" style="display: none;">
-                <img src="#" alt="Example Output Image">
+
+              <!-- Description -->
+              <div class="prompt-section" id="desc-section">
+                <h2>DESCRIPTION</h2>
+                <div class="prompt-content">
+                  <p id="prompt-description"></p>
+                </div>
+              </div>
+
+              <!-- Prompt Content (only if accessible) -->
+              <div class="prompt-section" id="prompt-content-section">
+                <h2>PROMPT</h2>
+                <div
+                  class="prompt-content"
+                  id="prompt-body"
+                  style="
+                    white-space: pre-wrap;
+                    font-family: monospace;
+                    background: #f8fafc;
+                    border-radius: 10px;
+                    padding: 16px;
+                    font-size: 0.9rem;
+                    line-height: 1.7;
+                  "
+                ></div>
+              </div>
+
+              <!-- Example Output -->
+              <div class="example-section" id="example-section" style="display: none">
+                <h2>EXAMPLE OUTPUT</h2>
+                <div class="example-content">
+                  <div id="example-output-text" class="example-output-text" style="white-space: pre-wrap"></div>
+                  <div id="example-image" class="example-image" style="display: none">
+                    <img id="example-image-img" src="" alt="Example output image">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Locked section (shown instead of prompt if no access) -->
+              <div
+                id="locked-section"
+                style="
+                  display: none;
+                  text-align: center;
+                  padding: 40px 20px;
+                  background: #f8fafc;
+                  border-radius: 12px;
+                  margin-bottom: 28px;
+                "
+              >
+                <i
+                  class="bi bi-lock-fill"
+                  style="
+                    font-size: 2.5rem;
+                    color: #94a3b8;
+                    display: block;
+                    margin-bottom: 12px;
+                  "
+                ></i>
+                <h3 style="margin-bottom: 8px">
+                  This prompt requires a subscription
+                </h3>
+                <p style="color: #64748b; margin-bottom: 20px">
+                  Subscribe to <strong id="locked-creator"></strong> to access
+                  this prompt.
+                </p>
+                <button
+                  id="locked-subscribe-btn"
+                  style="
+                    padding: 12px 28px;
+                    background: #6366f1;
+                    color: #fff;
+                    border: none;
+                    border-radius: 10px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    font-size: 1rem;
+                  "
+                >
+                  Subscribe <span id="locked-tier-name"></span>
+                </button>
+              </div>
+
+              <!-- Rating -->
+              <div class="rating-section" id="rating-section">
+                <div class="rating-stars" id="rating-display"></div>
+              </div>
+
+              <!-- Reviews -->
+              <div class="reviews-section" id="reviews-section">
+                <h2>REVIEWS</h2>
+                <div class="review-form" id="review-form">
+                  <h3>Your review</h3>
+                  <div class="review-star-input" id="review-star-input" aria-label="Select rating">
+                    <button type="button" data-rating="1">☆</button>
+                    <button type="button" data-rating="2">☆</button>
+                    <button type="button" data-rating="3">☆</button>
+                    <button type="button" data-rating="4">☆</button>
+                    <button type="button" data-rating="5">☆</button>
+                  </div>
+                  <textarea id="review-comment" maxlength="200" rows="3" placeholder="Write a short comment..."></textarea>
+                  <button type="button" id="submit-review-btn">Submit Review</button>
+                  <p id="review-message"></p>
+                </div>
+                <div class="reviews-list" id="reviews-list">
+                  <p style="color:#94a3b8;">Loading reviews...</p>
+                </div>
               </div>
             </div>
           </div>
-
-          <!-- Unlock / Buy Section -->
-          <div class="unlock-section">
-            <button class="unlock-btn">Unlock Full Prompt • $19.99</button>
-          </div>
-
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
-  </div>
 
-  <script>
-    // Fetch sidebar and topbar
-    fetch('/sidebar.html')
-      .then(r => r.text())
-      .then(data => {
-        document.getElementById('sidebar-container').innerHTML = data;
-        // Remove active class from all sidebar links
-        document.querySelectorAll('#sidebar-container .sidebar a').forEach(link => {
-          link.classList.remove('active');
+    <script type="module">
+      fetch("/sidebar.html")
+        .then((r) => r.text())
+        .then((data) => {
+          document.getElementById("sidebar-container").innerHTML = data;
+          document
+            .querySelectorAll("#sidebar-container .sidebar a")
+            .forEach((l) => l.classList.remove("active"));
         });
-        // Optionally set active on a relevant link (e.g., Marketplace)
-        const marketplaceLink = document.querySelector('#sidebar-container a[href="marketplace.html"]');
-        if (marketplaceLink) marketplaceLink.classList.add('active');
-      });
+      fetch("/topbar.html")
+        .then((r) => r.text())
+        .then(
+          (data) =>
+            (document.getElementById("topbar-container").innerHTML = data),
+        );
 
-    fetch('/topbar.html')
-      .then(r => r.text())
-      .then(data => document.getElementById('topbar-container').innerHTML = data);
-  </script>
-</body>
+      const params = new URLSearchParams(location.search);
+      const id = params.get("id");
+      let selectedReviewRating = 0;
+
+      if (!id) {
+        showError("No prompt ID provided", "Add ?id=... to the URL.");
+      } else {
+        loadPrompt(id);
+      }
+
+      async function loadPrompt(id) {
+        try {
+          const res = await fetch(`/api/v1/prompts/${id}`);
+          if (res.status === 401) {
+            location.href = "/login";
+            return;
+          }
+          if (res.status === 404) {
+            showError(
+              "Prompt not found",
+              "This prompt does not exist or you do not have access.",
+            );
+            return;
+          }
+          if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+          const p = await res.json();
+          renderPrompt(p);
+        } catch (e) {
+          showError("Could not load prompt", e.message);
+        }
+      }
+
+      function renderPrompt(p) {
+        document.title = `${p.title} — OnlyPrompt`;
+
+        document.getElementById("creator-avatar").textContent = p.creatorName
+          .charAt(0)
+          .toUpperCase();
+        document.getElementById("creator-name").textContent = p.creatorName;
+        document.getElementById("prompt-date").textContent = new Date(
+          p.timeStamp,
+        ).toLocaleDateString("de-CH", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+        document.getElementById("prompt-title").textContent = p.title;
+        document.getElementById("prompt-category").textContent =
+          p.categoryName || "Uncategorized";
+        document.getElementById("prompt-updated").textContent =
+          `Updated: ${new Date(p.timeStamp).toLocaleDateString()}`;
+        document.getElementById("prompt-description").textContent =
+          p.description;
+        document.getElementById("prompt-body").textContent = p.content;
+        document.getElementById("prompt-rating-stat").innerHTML =
+          `<i class="bi ${p.isLiked ? 'bi-heart-fill' : 'bi-heart'}" style="color:#ef4444;"></i> ${p.likeCount || 0} likes
+           <span style="margin-left:12px;"><i class="bi ${p.isSaved ? 'bi-bookmark-fill' : 'bi-bookmark'}" style="color:#f59e0b;"></i> ${p.saveCount || 0} saves</span>`;
+        renderExamples(p);
+        renderOwnerActions(p);
+        setupReviewSection(p);
+        loadReviews(p.id);
+
+        // Tier badge
+        const badge = document.getElementById("tier-badge");
+        if (p.price != null && Number(p.price) > 0) {
+          badge.innerHTML = `<span style="background:#fef3c7;color:#92400e;border-radius:20px;padding:4px 14px;font-size:0.8rem;font-weight:600;">$${Number(p.price).toFixed(2)}</span>`;
+        } else if (p.tierName) {
+          badge.innerHTML = `<span style="background:#f1f5f9;color:#475569;border-radius:20px;padding:4px 14px;font-size:0.8rem;font-weight:600;"><i class="bi bi-lock-fill"></i> ${p.tierName}</span>`;
+        } else {
+          badge.innerHTML = `<span style="background:#dcfce7;color:#166534;border-radius:20px;padding:4px 14px;font-size:0.8rem;font-weight:600;">Free</span>`;
+        }
+
+        // Rating
+        if (p.averageRating != null) {
+          const stars = Math.round(p.averageRating);
+          document.getElementById("rating-display").innerHTML =
+            `<span style="color:#f59e0b;font-size:1.1rem;">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</span>
+           <span style="margin-left:8px;font-weight:600;">${p.averageRating.toFixed(1)}</span>
+           <span style="color:#94a3b8;font-size:0.85rem;margin-left:4px;">/ 5.0 (${p.reviewCount || 0} ${(p.reviewCount || 0) === 1 ? "review" : "reviews"})</span>`;
+          document.getElementById("prompt-rating-stat").innerHTML =
+            `<i class="bi ${p.isLiked ? 'bi-heart-fill' : 'bi-heart'}" style="color:#ef4444;"></i> ${p.likeCount || 0} likes
+             <span style="margin-left:12px;"><i class="bi ${p.isSaved ? 'bi-bookmark-fill' : 'bi-bookmark'}" style="color:#f59e0b;"></i> ${p.saveCount || 0} saves</span>
+             <span style="margin-left:12px;"><i class="bi bi-star-fill" style="color:#f59e0b;"></i> ${p.averageRating.toFixed(1)} (${p.reviewCount || 0})</span>`;
+        } else {
+          document.getElementById("rating-display").innerHTML =
+            '<span style="color:#94a3b8;font-size:0.9rem;">No ratings yet</span>';
+        }
+
+        // Content visibility
+        if (p.content) {
+          document.getElementById("prompt-content-section").style.display =
+            "block";
+          document.getElementById("locked-section").style.display = "none";
+        } else {
+          document.getElementById("prompt-content-section").style.display =
+            "none";
+          document.getElementById("locked-section").style.display = "block";
+          document.getElementById("locked-creator").textContent = p.creatorName;
+          document.getElementById("locked-tier-name").textContent = p.tierName
+            ? `— ${p.tierName}`
+            : "";
+        }
+
+        document.getElementById("detail-loading").style.display = "none";
+        document.getElementById("detail-body").style.display = "block";
+        scrollToHashSection();
+      }
+
+      function scrollToHashSection() {
+        if (!location.hash) return;
+
+        const target = document.querySelector(location.hash);
+        if (!target) return;
+
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      function setReviewRating(rating) {
+        selectedReviewRating = rating;
+        document.querySelectorAll("#review-star-input button").forEach((button) => {
+          const value = Number(button.dataset.rating);
+          button.textContent = value <= rating ? "★" : "☆";
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      async function setupReviewSection(prompt) {
+        const form = document.getElementById("review-form");
+        const message = document.getElementById("review-message");
+        const submitBtn = document.getElementById("submit-review-btn");
+        selectedReviewRating = 0;
+        setReviewRating(0);
+        document.getElementById("review-star-input").style.display = "flex";
+        document.getElementById("review-comment").style.display = "block";
+        submitBtn.style.display = "inline-block";
+        document.getElementById("review-comment").value = "";
+        message.textContent = "";
+        form.style.display = "block";
+
+        if (!prompt.content) {
+          document.getElementById("review-star-input").style.display = "none";
+          document.getElementById("review-comment").style.display = "none";
+          submitBtn.style.display = "none";
+          message.textContent = "Unlock this prompt before writing a review.";
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/v1/auth/me", {
+            credentials: "same-origin",
+          });
+          if (!response.ok) return;
+
+          const user = await response.json();
+          if (user.id === prompt.creatorId) {
+            document.getElementById("review-star-input").style.display = "none";
+            document.getElementById("review-comment").style.display = "none";
+            submitBtn.style.display = "none";
+            message.textContent = "You cannot review your own prompt.";
+            return;
+          }
+        } catch {
+          // Keep the review form visible; the API will reject unauthenticated users.
+        }
+
+        document.querySelectorAll("#review-star-input button").forEach((button) => {
+          button.onclick = () => setReviewRating(Number(button.dataset.rating));
+        });
+
+        submitBtn.onclick = async () => {
+          if (!selectedReviewRating) {
+            message.textContent = "Please select a star rating.";
+            return;
+          }
+
+          submitBtn.disabled = true;
+          message.textContent = "Saving review...";
+
+          const response = await fetch(`/api/v1/prompts/${prompt.id}/reviews`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({
+              rating: selectedReviewRating,
+              comment: document.getElementById("review-comment").value.trim() || null,
+            }),
+          });
+
+          if (response.status === 401) {
+            location.href = "/login";
+            return;
+          }
+
+          submitBtn.disabled = false;
+          if (!response.ok) {
+            message.textContent = await response.text();
+            return;
+          }
+
+          message.textContent = "Review saved.";
+          await loadPrompt(prompt.id);
+        };
+      }
+
+      async function loadReviews(promptId) {
+        const list = document.getElementById("reviews-list");
+
+        try {
+          const response = await fetch(`/api/v1/prompts/${promptId}/reviews`, {
+            credentials: "same-origin",
+          });
+          if (response.status === 401) {
+            location.href = "/login";
+            return;
+          }
+          if (!response.ok) throw new Error(`Server error ${response.status}`);
+
+          const reviews = await response.json();
+          if (reviews.length === 0) {
+            list.innerHTML = '<p style="color:#94a3b8;">No reviews yet.</p>';
+            return;
+          }
+
+          list.innerHTML = reviews.map((review) => {
+            const stars = "★".repeat(review.rating) + "☆".repeat(5 - review.rating);
+            return `
+              <article class="review-card">
+                <div class="review-card-header">
+                  <span class="review-card-user">@${escapeHtml(review.creatorName)}</span>
+                  <span class="review-card-stars">${stars}</span>
+                </div>
+                <p class="review-card-comment">${escapeHtml(review.comment || "No comment.")}</p>
+              </article>`;
+          }).join("");
+        } catch (error) {
+          list.innerHTML = `<p style="color:#ef4444;">${error.message}</p>`;
+        }
+      }
+
+      async function renderOwnerActions(p) {
+        try {
+          const response = await fetch("/api/v1/auth/me", {
+            credentials: "same-origin",
+          });
+          if (!response.ok) return;
+
+          const user = await response.json();
+          if (user.id !== p.creatorId) return;
+
+          const editBtn = document.getElementById("edit-prompt-btn");
+          editBtn.style.display = "inline-block";
+          editBtn.onclick = () => {
+            location.href = `/create?id=${p.id}`;
+          };
+        } catch {
+          // Keep edit hidden if the current user cannot be loaded.
+        }
+      }
+
+      function renderExamples(p) {
+        const section = document.getElementById("example-section");
+        const text = document.getElementById("example-output-text");
+        const imageWrap = document.getElementById("example-image");
+        const image = document.getElementById("example-image-img");
+
+        if (!p.exampleOutput && !p.exampleImageUrl) {
+          section.style.display = "none";
+          return;
+        }
+
+        section.style.display = "block";
+        text.textContent = p.exampleOutput || "";
+        text.style.display = p.exampleOutput ? "block" : "none";
+
+        if (p.exampleImageUrl) {
+          image.src = p.exampleImageUrl;
+          imageWrap.style.display = "block";
+        } else {
+          image.removeAttribute("src");
+          imageWrap.style.display = "none";
+        }
+      }
+
+      function showError(title, msg) {
+        document.getElementById("detail-loading").style.display = "none";
+        document.getElementById("detail-error").style.display = "block";
+        document.getElementById("detail-error-title").textContent = title;
+        document.getElementById("detail-error-msg").textContent = msg;
+      }
+    </script>
+  </body>
 </html>

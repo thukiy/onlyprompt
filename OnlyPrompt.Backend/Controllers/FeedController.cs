@@ -32,10 +32,8 @@ namespace OnlyPrompt.Backend.Controllers
 		{
 			var userId = User.GetUserId();
 			var query = _db.Prompts
-				.Where(
-					x => x.Creator.Subscribers.Any(s => s.SubscriberId == userId)
-					&& x.CreatorId != userId
-				);
+				.Where(x => x.CreatorId != userId)
+				.Where(x => x.Creator.Subscribers.Any(s => s.SubscriberId == userId));
 
 			if (category.HasValue)
 				query = query.Where(x => category.Value.Id.HasValue ? x.CategoryId == category.Value.Id.Value : x.Category.Slug == category.Value.Slug);
@@ -48,7 +46,9 @@ namespace OnlyPrompt.Backend.Controllers
 
 			query = sortBy switch { 
 				FeedSortType.Date => query.OrderBy(x => x.UpdatedAt, ascending),
-				FeedSortType.Rating => query.OrderBy(x => x.Reviews.Average(r => (double?)r.Rating) ?? 2.5, ascending),
+				FeedSortType.Rating => ascending
+					? query.OrderBy(x => x.Reviews.Average(r => (double?)r.Rating) ?? 0).ThenBy(x => x.Reviews.Count)
+					: query.OrderByDescending(x => x.Reviews.Average(r => (double?)r.Rating) ?? 0).ThenByDescending(x => x.Reviews.Count),
 				_ => query
 			};
 
@@ -58,12 +58,21 @@ namespace OnlyPrompt.Backend.Controllers
 				.Select(x => new ApiMinimalPrompt(
 					x.Id,
 					x.Title,
+					x.Description,
 					x.UpdatedAt,
 					x.CreatorId,
 					x.Creator.Profile.DisplayName,
-					x.SubscriptionTier.Level,
-					x.SubscriptionTier.Name,
+					x.Creator.Profile.AvatarUrl,
+					x.ExampleImageUrl,
+					x.Price,
+					x.Likes.Count,
+					x.Likes.Any(l => l.UserId == userId),
+					x.Saves.Count,
+					x.Saves.Any(s => s.UserId == userId),
+					x.SubscriptionTier == null ? (int?)null : x.SubscriptionTier.Level,
+					x.SubscriptionTier == null ? null : x.SubscriptionTier.Name,
 					x.Reviews.Average(r => (double?)r.Rating),
+					x.Reviews.Count,
 					x.SubscriptionTier == null || x.Creator.Subscribers.Any(s => s.SubscriberId == userId && x.SubscriptionTier.Level < s.SubscriptionTier.Level)
 				)).ToArrayAsync();
 

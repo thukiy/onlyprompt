@@ -26,8 +26,8 @@ namespace OnlyPrompt.Backend.Controllers
 		{
 		}
 
-		[HttpPut("{userId}/{level}")]
-		public async Task<Results<Ok, BadRequest<string>, NotFound<string>>> SubscribeAsync(Identifier subscribeToId, int? level = null)
+		[HttpPut("{userId}/{level?}")]
+		public async Task<Results<Ok, BadRequest<string>, NotFound<string>>> SubscribeAsync([FromRoute(Name = "userId")] Identifier subscribeToId, int? level = null)
 		{
 			var userId = User.GetUserId();
 			var subscribeTo = await _db.Users.Include(x => x.SubscriptionTiers.Where(st => st.Level == level))
@@ -46,7 +46,7 @@ namespace OnlyPrompt.Backend.Controllers
 				return TypedResults.NotFound($"No subscription tier found for user {subscribeToId} with level {level.Value}");
 
 			var existingSubscription = await _db.Subscriptions.FirstOrDefaultAsync(
-				sub => subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug
+				sub => (subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug)
 				&& sub.SubscriberId == userId
 			);
 
@@ -86,12 +86,12 @@ namespace OnlyPrompt.Backend.Controllers
 		}
 
 		[HttpGet("{userId}")]
-		public async Task<ApiSubscription?> GetCurrentSubscriptionAsync(Identifier subscribeToId)
+		public async Task<ApiSubscription?> GetCurrentSubscriptionAsync([FromRoute(Name = "userId")] Identifier subscribeToId)
 		{
 			var userId = User.GetUserId();
 			var subscription = await _db.Subscriptions
 				.Where(
-					sub => subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug
+					sub => (subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug)
 					&& sub.SubscriberId == userId
 				)
 				.ProjectTo<ApiSubscription>(_mapper.ConfigurationProvider)
@@ -101,12 +101,12 @@ namespace OnlyPrompt.Backend.Controllers
 		}
 
 		[HttpDelete("{userId}")]
-		public async Task<Results<Ok, NotFound<string>>> UnsubscribeAsync(Identifier subscribeToId)
+		public async Task<Results<Ok, NotFound<string>>> UnsubscribeAsync([FromRoute(Name = "userId")] Identifier subscribeToId)
 		{
 			var userId = User.GetUserId();
 			var count = await _db.Subscriptions
 				.Where(
-					sub => subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug
+					sub => (subscribeToId.Id.HasValue ? sub.SubscribedToId == subscribeToId.Id.Value : sub.SubscribedTo.Profile.Slug == subscribeToId.Slug)
 					&& sub.SubscriberId == userId
 				)
 				.ExecuteDeleteAsync();

@@ -137,6 +137,16 @@
 .follow-btn:hover {
   opacity: 0.85;
 }
+.follow-btn.following {
+  background: transparent;
+  border: 2px solid #94a3b8;
+  color: #64748b;
+}
+.follow-btn.following:hover {
+  border-color: #ef4444;
+  color: #ef4444;
+  opacity: 1;
+}
 
 /* Responsive */
 @media (max-width: 768px) {

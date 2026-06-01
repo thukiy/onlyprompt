@@ -79,10 +79,18 @@ namespace OnlyPrompt.Backend.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<string>("ExampleImageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ExampleOutput")
+                        .HasColumnType("text");
+
+                    b.Property<decimal?>("Price")
+                        .HasColumnType("numeric");
+
                     b.Property<string>("Prompt")
                         .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("character varying(4000)");
+                        .HasColumnType("text");
 
                     b.Property<string>("Slug")
                         .IsRequired()

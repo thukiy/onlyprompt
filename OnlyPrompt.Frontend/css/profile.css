@@ -40,6 +40,27 @@
   border-radius: 14px !important;
 }
 
+.profile-tab {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+  font-size: 1rem;
+}
+
+.profile-tab.active {
+  color: #3b82f6;
+  border-bottom-color: #3b82f6;
+}
+
+.profile-tab:hover:not(.active) {
+  color: #334155;
+}
+
 /* Prompt cards: rounded corners */
 .profile-main section > div {
   border-radius: 18px !important;

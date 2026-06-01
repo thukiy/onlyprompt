@@ -81,6 +81,7 @@ namespace OnlyPrompt.Backend.Controllers
 					AvatarUrl = avatarUrl,
 					DisplayName = request.DisplayName,
 					Slug = slug,
+					IsPublic = true,
 				},
 				Roles = [ModelConstants.UserRole],
 				PasswordHash = null,

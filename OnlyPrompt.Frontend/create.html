@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="../css/login.css">
   <link rel="stylesheet" href="../css/topbar.css">
   <link rel="stylesheet" href="../css/create.css">
+  <script src="../js/profile-shared.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
@@ -27,8 +28,8 @@
       <main class="create-main">
         <div class="create-container">
           <div class="create-header">
-            <h1>Create AI Prompt</h1>
-            <p>Design and save custom prompts for your AI workflows.</p>
+            <h1 id="create-title">Create AI Prompt</h1>
+            <p id="create-subtitle">Design and save custom prompts for your AI workflows.</p>
           </div>
 
           <form id="createPromptForm" class="create-form" enctype="multipart/form-data">
@@ -95,9 +96,10 @@
 
             <!-- Submit Button -->
             <div class="form-actions">
-              <button type="submit" class="submit-btn">Publish Prompt</button>
+              <button type="submit" class="submit-btn" id="submitPromptBtn">Publish Prompt</button>
               <button type="button" class="cancel-btn">Cancel</button>
             </div>
+            <p id="create-status" style="text-align:center;color:#64748b;margin:0;"></p>
           </form>
         </div>
       </main>
@@ -110,6 +112,8 @@
     const paidBtn = document.getElementById('paidBtn');
     const priceField = document.getElementById('priceField');
     const priceInput = document.getElementById('price');
+    const editPromptId = new URLSearchParams(location.search).get('id');
+    const submitPromptBtn = document.getElementById('submitPromptBtn');
 
     freeBtn.addEventListener('click', () => {
       freeBtn.classList.add('active');
@@ -128,6 +132,7 @@
     const imageInput = document.getElementById('exampleImage');
     const imagePreview = document.getElementById('imagePreview');
     const previewImg = document.getElementById('previewImg');
+    let exampleImageUrl = '';
 
     if (imageInput) {
       imageInput.addEventListener('change', function(event) {
@@ -135,24 +140,142 @@
         if (file && (file.type === 'image/png' || file.type === 'image/jpeg' || file.type === 'image/jpg')) {
           const reader = new FileReader();
           reader.onload = function(e) {
-            previewImg.src = e.target.result;
+            exampleImageUrl = e.target.result;
+            previewImg.src = exampleImageUrl;
             imagePreview.style.display = 'block';
           };
           reader.readAsDataURL(file);
         } else {
           imagePreview.style.display = 'none';
           previewImg.src = '#';
+          exampleImageUrl = '';
           if (file) alert('Please upload a PNG or JPG image.');
         }
       });
     }
 
-    // Handle form submission (demo only)
-    document.getElementById('createPromptForm').addEventListener('submit', (e) => {
+    async function loadCategories() {
+      const categorySelect = document.getElementById('category');
+      try {
+        const response = await fetch('/api/v1/categories/minimal');
+        if (!response.ok) return;
+
+        const categories = await response.json();
+        if (!categories.length) return;
+
+        categorySelect.innerHTML = categories
+          .map((category) => `<option value="${category.slug}">${category.name}</option>`)
+          .join('');
+      } catch {
+        // Keep the static fallback categories.
+      }
+    }
+
+    async function loadPromptForEdit() {
+      if (!editPromptId) return;
+
+      document.getElementById('create-title').textContent = 'Edit AI Prompt';
+      document.getElementById('create-subtitle').textContent = 'Update your published prompt.';
+      submitPromptBtn.textContent = 'Save Changes';
+
+      const status = document.getElementById('create-status');
+      status.textContent = 'Loading prompt...';
+
+      try {
+        const response = await fetch(`/api/v1/prompts/${editPromptId}`);
+        if (response.status === 401) {
+          location.href = '/login';
+          return;
+        }
+        if (!response.ok) throw new Error('Prompt could not be loaded.');
+
+        const prompt = await response.json();
+        document.getElementById('title').value = prompt.title || '';
+        document.getElementById('description').value = prompt.description || '';
+        document.getElementById('category').value = prompt.categorySlug || document.getElementById('category').value;
+        document.getElementById('promptContent').value = prompt.content || '';
+        document.getElementById('exampleOutput').value = prompt.exampleOutput || '';
+        exampleImageUrl = prompt.exampleImageUrl || '';
+
+        if (exampleImageUrl) {
+          previewImg.src = exampleImageUrl;
+          imagePreview.style.display = 'block';
+        }
+
+        if (prompt.price != null && Number(prompt.price) > 0) {
+          paidBtn.click();
+          priceInput.value = Number(prompt.price);
+        } else {
+          freeBtn.click();
+        }
+
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    // Handle form submission
+    document.getElementById('createPromptForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      alert('Prompt published! (Demo)');
-      // Here you would normally send data to a backend (including the image file)
+      const status = document.getElementById('create-status');
+      const submitBtn = document.querySelector('.submit-btn');
+      status.textContent = editPromptId ? 'Saving...' : 'Publishing...';
+      submitBtn.disabled = true;
+
+      try {
+        const isPaid = paidBtn.classList.contains('active');
+        const price = isPaid ? Number(priceInput.value || 0) : null;
+        const payload = {
+          title: document.getElementById('title').value.trim(),
+          description: document.getElementById('description').value.trim(),
+          category: document.getElementById('category').value,
+          content: document.getElementById('promptContent').value.trim(),
+          exampleOutput: document.getElementById('exampleOutput').value.trim() || null,
+          exampleImageUrl: exampleImageUrl || null,
+          price,
+          subscriptionTier: null,
+          slug: null
+        };
+
+        const response = await fetch(editPromptId ? `/api/v1/prompts/${editPromptId}` : '/api/v1/prompts', {
+          method: editPromptId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(payload)
+        });
+
+        if (response.status === 401) {
+          location.href = '/login';
+          return;
+        }
+        if (!response.ok) {
+          const error = await response.text();
+          throw new Error(getCreateErrorMessage(error, response.status));
+        }
+
+        const prompt = await response.json();
+        location.href = `/post-detail?id=${prompt.id}`;
+      } catch (error) {
+        status.textContent = error.message;
+        submitBtn.disabled = false;
+      }
     });
+
+    function getCreateErrorMessage(errorText, status) {
+      if (!errorText) return `Server error ${status}`;
+
+      try {
+        const error = JSON.parse(errorText);
+        const messages = error.errors
+          ? Object.values(error.errors).flat()
+          : [error.title || errorText];
+
+        return messages.join(' ');
+      } catch {
+        return errorText;
+      }
+    }
 
     // Cancel button (go back)
     document.querySelector('.cancel-btn').addEventListener('click', () => {
@@ -176,6 +299,8 @@
     fetch('/topbar.html')
       .then(r => r.text())
       .then(data => document.getElementById('topbar-container').innerHTML = data);
+
+    loadCategories().then(loadPromptForEdit);
   </script>
 </body>
 </html>

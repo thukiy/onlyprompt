@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
 using Microsoft.Identity.Web;
@@ -24,6 +25,8 @@ builder.Services.AddDbContext<OnlyPromptContext>(opts =>
 {
 	opts.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
 	opts.UseLazyLoadingProxies();
+	opts.ConfigureWarnings(warnings =>
+		warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
 });
 
 builder.Services.AddSingleton<IPasswordHasher<UserModel>, PasswordHasher<UserModel>>();
@@ -109,5 +112,100 @@ app.MapFallbackToFile("/login.html");
 using var scope = app.Services.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<OnlyPromptContext>();
 await db.Database.MigrateAsync();
+await EnsurePromptDetailColumnsAsync(db);
+await EnsurePromptLikesTableAsync(db);
+await EnsurePromptSavesTableAsync(db);
+await SeedDefaultCategoriesAsync(db);
 
 app.Run();
+
+static async Task EnsurePromptDetailColumnsAsync(OnlyPromptContext db)
+{
+	await db.Database.ExecuteSqlRawAsync("""
+		ALTER TABLE "Prompts"
+		ADD COLUMN IF NOT EXISTS "ExampleImageUrl" text;
+	""");
+
+	await db.Database.ExecuteSqlRawAsync("""
+		ALTER TABLE "Prompts"
+		ADD COLUMN IF NOT EXISTS "ExampleOutput" text;
+	""");
+
+	await db.Database.ExecuteSqlRawAsync("""
+		ALTER TABLE "Prompts"
+		ADD COLUMN IF NOT EXISTS "Price" numeric;
+	""");
+
+	await db.Database.ExecuteSqlRawAsync("""
+		ALTER TABLE "Prompts"
+		ALTER COLUMN "Prompt" TYPE text;
+	""");
+
+	await db.Database.ExecuteSqlRawAsync("""
+		ALTER TABLE "Prompts"
+		ALTER COLUMN "ExampleOutput" TYPE text;
+	""");
+}
+
+static async Task EnsurePromptLikesTableAsync(OnlyPromptContext db)
+{
+	await db.Database.ExecuteSqlRawAsync("""
+		CREATE TABLE IF NOT EXISTS "PromptLikes" (
+			"PromptId" uuid NOT NULL,
+			"UserId" uuid NOT NULL,
+			CONSTRAINT "PK_PromptLikes" PRIMARY KEY ("PromptId", "UserId"),
+			CONSTRAINT "FK_PromptLikes_Prompts_PromptId" FOREIGN KEY ("PromptId") REFERENCES "Prompts" ("Id") ON DELETE CASCADE,
+			CONSTRAINT "FK_PromptLikes_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+		);
+	""");
+
+	await db.Database.ExecuteSqlRawAsync("""
+		CREATE INDEX IF NOT EXISTS "IX_PromptLikes_UserId" ON "PromptLikes" ("UserId");
+	""");
+}
+
+static async Task EnsurePromptSavesTableAsync(OnlyPromptContext db)
+{
+	await db.Database.ExecuteSqlRawAsync("""
+		CREATE TABLE IF NOT EXISTS "PromptSaves" (
+			"PromptId" uuid NOT NULL,
+			"UserId" uuid NOT NULL,
+			CONSTRAINT "PK_PromptSaves" PRIMARY KEY ("PromptId", "UserId"),
+			CONSTRAINT "FK_PromptSaves_Prompts_PromptId" FOREIGN KEY ("PromptId") REFERENCES "Prompts" ("Id") ON DELETE CASCADE,
+			CONSTRAINT "FK_PromptSaves_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+		);
+	""");
+
+	await db.Database.ExecuteSqlRawAsync("""
+		CREATE INDEX IF NOT EXISTS "IX_PromptSaves_UserId" ON "PromptSaves" ("UserId");
+	""");
+}
+
+static async Task SeedDefaultCategoriesAsync(OnlyPromptContext db)
+{
+	var defaults = new[]
+	{
+		("creative-writing", "Creative Writing"),
+		("coding", "Coding"),
+		("art", "Art"),
+		("marketing", "Marketing"),
+		("video", "Video"),
+		("data", "Data")
+	};
+
+	foreach (var (slug, name) in defaults)
+	{
+		if (await db.Categories.AnyAsync(c => c.Slug == slug))
+			continue;
+
+		db.Categories.Add(new CategoryModel
+		{
+			Id = Guid.CreateVersion7(),
+			Slug = slug,
+			Name = name,
+			Description = $"{name} prompts"
+		});
+	}
+
+	await db.SaveChangesAsync();
+}
