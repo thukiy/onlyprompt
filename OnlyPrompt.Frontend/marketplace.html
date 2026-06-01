@@ -450,6 +450,7 @@
               <span style="margin-left:auto;font-size:0.75rem;color:#94a3b8;">${timeAgo(p.timeStamp)}</span>
             </div>
             <h3 class="prompt-title">${p.title}</h3>
+            <p class="prompt-description">${p.description || 'No description yet.'}</p>
             <div style="margin-bottom:12px;">${renderStars(p.averageRating)}</div>
             <div class="prompt-price">${promptPrice(p)}</div>
             <div class="prompt-actions">

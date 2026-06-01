@@ -44,7 +44,8 @@ namespace OnlyPrompt.Backend.Controllers
 		)
 		{
 			var userId = User.GetUserId();
-			var query = _db.Prompts.AsQueryable();
+			var query = _db.Prompts
+				.Where(x => x.CreatorId != userId);
 
 			if (category.HasValue)
 				query = query.Where(x => category.Value.Id.HasValue ? x.CategoryId == category.Value.Id.Value : x.Category.Slug == category.Value.Slug);
