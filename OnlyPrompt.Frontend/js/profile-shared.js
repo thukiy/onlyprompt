@@ -59,6 +59,7 @@
 
     input.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") return;
+      if (location.pathname.includes("marketplace")) return;
 
       const search = input.value.trim();
       location.href = search
