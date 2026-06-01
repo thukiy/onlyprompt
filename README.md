@@ -63,7 +63,7 @@ A main challenge was connecting static frontend pages with dynamic backend data 
 ## Group members and their roles
 | Name | Role |
 | --- | --- |
-| **Thuvaraka Yogarajah** | Initial project structure, HTML layout and API backend scaffold |
+| **Thuvaraka Yogarajah** | Initial project structure, HTML layout, marketplace/review functions and API backend scaffold |
 | **Isabelle Nachbaur** | Frontend pages, UI design, prompt creation flow, marketplace/profile features |
 | **Florian Klessascheck** | Backend setup, authentication, database integration, Docker setup and utility/PWA experiments |
 | **Abdul Geylani Semiz** | Dynamic API integration for dashboard feed, marketplace, post detail and community creator features |
